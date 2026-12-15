@@ -1395,7 +1395,6 @@ window.ORISKA = {
   searchWeb: u => openWeb(u),
   nextPrayer: () => { tickNamaz(); return namazNext ? namazNext.name : null; }
 };
-}
 
 /* ---------- edge-swipe holograms ---------- */
 const HOLOS = [
@@ -1433,6 +1432,7 @@ document.addEventListener('touchmove', e => {
   }
 }, {passive:true});
 document.addEventListener('touchend', () => { swOn = false; }, {passive:true});
+}
 </script>
 
 <script>
