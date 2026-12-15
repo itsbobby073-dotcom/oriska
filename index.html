@@ -94,23 +94,39 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%);overflow:hidden}
 #start .card{max-width:460px;text-align:center;position:relative;z-index:2}
-#logo{display:flex;justify-content:center;gap:3px;font-size:62px;font-weight:800;letter-spacing:.08em;line-height:1;margin-top:8px}
-#logo span{display:inline-block;opacity:0;transform:translateY(28px) scale(.6);filter:blur(12px);animation:lin .8s cubic-bezier(.2,.9,.3,1.25) forwards}
-#logo span.a{color:var(--acc);text-shadow:0 0 34px rgba(94,224,255,.55)}
-@keyframes lin{to{opacity:1;transform:none;filter:blur(0)}}
-#tag{color:#c3cce0;font-size:16px;margin:14px 0 4px;opacity:0;animation:fadeUp .7s .95s forwards}
+#lens{position:relative;width:180px;height:180px;margin:0 auto}
+#lens svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#lens circle{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:534;stroke-dashoffset:534;filter:drop-shadow(0 0 12px rgba(94,224,255,.8));animation:draw 1.1s .3s cubic-bezier(.6,0,.3,1) forwards}
+#lens svg.s2 circle{stroke-width:1.2;stroke-dasharray:490;stroke-dashoffset:490;opacity:.45;animation:draw 1.1s .5s cubic-bezier(.6,0,.3,1) forwards}
+#lens .arc{position:absolute;inset:16px;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);border-right-color:rgba(94,224,255,.35);opacity:0;animation:spin 1.15s .55s linear infinite,arcIn .3s .55s forwards}
+#lens .iris{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--acc);box-shadow:0 0 24px var(--acc),0 0 60px rgba(94,224,255,.5);opacity:0;animation:iris .5s .2s forwards,irisPulse 2.4s .9s ease-in-out infinite}
+@keyframes draw{to{stroke-dashoffset:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes arcIn{to{opacity:1}}
+@keyframes iris{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes irisPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+#logo{position:relative;display:flex;justify-content:center;gap:2px;font-size:56px;font-weight:800;letter-spacing:.14em;line-height:1;margin:18px 0 8px;overflow:hidden}
+#logo span{display:inline-block;opacity:0;filter:blur(8px)}
+#logo span.d{animation:drop .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+#logo span.u{animation:rise .55s cubic-bezier(.2,.9,.3,1.3) forwards}
+#logo span.a{color:var(--acc);text-shadow:0 0 30px rgba(94,224,255,.55)}
+@keyframes drop{from{opacity:0;transform:translateY(-34px) scaleY(.6);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+@keyframes rise{from{opacity:0;transform:translateY(34px) scaleY(.6);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
+#logo::after{content:"";position:absolute;top:-6px;bottom:-6px;width:34%;left:-40%;background:linear-gradient(100deg,transparent,rgba(94,224,255,.5),transparent);transform:skewX(-18deg);animation:sweep .9s 1.95s forwards;pointer-events:none}
+@keyframes sweep{to{left:120%}}
+#rule{width:0;height:2px;margin:0 auto 16px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:rule .8s 1.75s forwards}
+@keyframes rule{to{width:230px}}
+#tag{color:#c3cce0;font-size:16px;margin:0 0 4px;opacity:0;animation:fadeUp .7s 2.05s forwards}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-#feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 20px;opacity:0;animation:fadeUp .7s 1.25s forwards}
+#feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 20px;opacity:0;animation:fadeUp .7s 2.3s forwards}
 #feat b{font-size:12px;font-weight:600;color:#9fe9ff;background:rgba(94,224,255,.1);border:1px solid rgba(94,224,255,.25);border-radius:999px;padding:6px 12px}
-#founder{margin:0 0 18px;font-size:15px;color:#aab4cc;opacity:0;animation:fadeUp .7s 1.55s forwards}
+#founder{margin:0 0 18px;font-size:15px;color:#aab4cc;opacity:0;animation:fadeUp .7s 2.55s forwards}
 #founder b{color:#fff}
-#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0;border-radius:999px;opacity:0;animation:goIn .7s 1.85s forwards,glow 2.4s 2.6s infinite}
+#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0;border-radius:999px;opacity:0;animation:goIn .6s 2.8s forwards,glow 2.4s 3.3s infinite}
 #go:disabled{opacity:.55;animation:none}
 @keyframes goIn{to{opacity:1}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(94,224,255,0)}50%{box-shadow:0 0 36px rgba(94,224,255,.45)}}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
-.orb{position:absolute;border-radius:50%;filter:blur(1px);background:radial-gradient(circle,rgba(94,224,255,.5),rgba(94,224,255,0) 70%);animation:float 9s ease-in-out infinite;z-index:1}
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
@@ -176,12 +192,15 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 </div>
 
 <div id="start">
-  <div class="orb" style="left:8%;top:18%;width:90px;height:90px"></div>
-  <div class="orb" style="right:10%;top:30%;width:60px;height:60px;animation-delay:1.4s"></div>
-  <div class="orb" style="left:20%;bottom:16%;width:70px;height:70px;animation-delay:2.6s"></div>
-  <div class="orb" style="right:16%;bottom:24%;width:46px;height:46px;animation-delay:3.4s"></div>
   <div class="card">
-    <div id="logo"><span class="a" style="animation-delay:.05s">O</span><span class="a" style="animation-delay:.16s">R</span><span class="a" style="animation-delay:.27s">I</span><span class="a" style="animation-delay:.38s">S</span><span class="a" style="animation-delay:.49s">K</span><span class="a" style="animation-delay:.6s">A</span></div>
+    <div id="lens">
+      <svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="85"/></svg>
+      <svg viewBox="0 0 190 190" class="s2"><circle cx="95" cy="95" r="78"/></svg>
+      <div class="arc"></div>
+      <div class="iris"></div>
+    </div>
+    <div id="logo"><span class="a d" style="animation-delay:1.32s">O</span><span class="u" style="animation-delay:1.4s">R</span><span class="a d" style="animation-delay:1.48s">I</span><span class="u" style="animation-delay:1.56s">S</span><span class="a d" style="animation-delay:1.64s">K</span><span class="u" style="animation-delay:1.72s">A</span></div>
+    <div id="rule"></div>
     <p id="tag">Aapka phone, ek premium mixed-reality headset. Sab live: search, songs, news, namaz, cricket aur games.</p>
     <div id="feat"><b>🎙 Voice</b><b>▶ Live YouTube</b><b>📰 News</b><b>🕌 Namaz</b><b>🏏 Cricket</b><b>🎹 Piano</b></div>
     <p id="founder">Founder &amp; Creator — <b>BASIR</b></p>
