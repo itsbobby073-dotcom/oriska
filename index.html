@@ -127,7 +127,19 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 @keyframes goIn{to{opacity:1}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(94,224,255,0)}50%{box-shadow:0 0 36px rgba(94,224,255,.45)}}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
+/* ---------- hologram swipe ---------- */
+#holo{position:fixed;z-index:60;left:50%;top:44%;width:min(78vw,400px);transform:translate(-50%,-50%);border-radius:18px;padding:26px 20px 20px;text-align:center;color:#dffaff;background:linear-gradient(160deg,rgba(10,40,58,.72),rgba(4,10,18,.6));border:1.5px solid rgba(94,224,255,.65);box-shadow:0 0 24px rgba(94,224,255,.35),inset 0 0 30px rgba(94,224,255,.12);backdrop-filter:blur(6px);animation:hIn .5s cubic-bezier(.2,.9,.3,1.2) both,hFlick 2.8s .6s steps(1) infinite}
+#holo::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(94,224,255,.09) 0 2px,transparent 2px 5px),linear-gradient(rgba(94,224,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(94,224,255,.06) 1px,transparent 1px);background-size:100% 100%,100% 26px,26px 100%}
+#holo::after{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;border-radius:2px;background:var(--acc);filter:blur(1px);opacity:.8;animation:hScan 2.4s linear infinite;pointer-events:none}
+@keyframes hScan{0%{top:2%}100%{top:98%}}
+@keyframes hIn{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes hFlick{0%,100%{opacity:1}6%{opacity:.55}9%{opacity:1}54%{opacity:1}56%{opacity:.7}58%{opacity:1}}
+#holo .hIc{font-size:44px;filter:drop-shadow(0 0 14px rgba(94,224,255,.8))}
+#holo .hName{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:.06em;text-shadow:0 0 18px rgba(94,224,255,.6)}
+#holo .hHint{font-size:12px;color:#9fe9ff;margin-top:8px;opacity:.85}
+#holo .hIdx{font-size:11px;color:#5ee0ff;opacity:.6;margin-top:10px;letter-spacing:.2em}
 </style>
+<div id="holo" hidden><div class="hIc"></div><div class="hName"></div><div class="hHint">Tap kholne ke liye · agla hologram: edge se swipe</div><div class="hIdx"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -1384,7 +1396,45 @@ window.ORISKA = {
   nextPrayer: () => { tickNamaz(); return namazNext ? namazNext.name : null; }
 };
 }
+
+/* ---------- edge-swipe holograms ---------- */
+const HOLOS = [
+ ['News','📰','newsHere'],['Namaz','🕌','namazHere'],['Cricket','🏏','cricketHere'],['Quran','📖','quranHere'],
+ ['Weather','☀️','wxHere'],['Notes','⏰','notesHere'],['Gallery','🖼️','galHere'],['Air piano','🎹','piano'],
+ ['Fruit slice','🍉','fruit'],['Whiteboard','✏️','board']
+];
+const holoEl = $('#holo'); let holoIdx = -1, holoT = 0;
+function showHolo(i){
+  holoIdx = (i + HOLOS.length) % HOLOS.length;
+  const h = HOLOS[holoIdx];
+  holoEl.querySelector('.hIc').textContent = h[1];
+  holoEl.querySelector('.hName').textContent = h[0];
+  holoEl.querySelector('.hIdx').textContent = (holoIdx + 1) + ' / ' + HOLOS.length;
+  holoEl.hidden = false;
+  holoEl.style.animation = 'none'; void holoEl.offsetWidth; holoEl.style.animation = '';
+  clearTimeout(holoT); holoT = setTimeout(() => { holoEl.hidden = true; }, 4200);
+  if (navigator.vibrate){ try { navigator.vibrate(12); } catch (e) {} }
+}
+holoEl.addEventListener('click', () => { if (holoIdx < 0) return; const a = HOLOS[holoIdx][2]; holoEl.hidden = true; try { acts[a](); } catch (e) {} });
+let swX0 = 0, swY0 = 0, swOn = false;
+document.addEventListener('touchstart', e => {
+  if (mode !== 'ui' || e.touches.length !== 1) return;
+  const t = e.touches[0], ex = t.clientX;
+  if (ex < 30 || ex > innerWidth - 30){ swOn = true; swX0 = ex; swY0 = t.clientY; }
+}, {passive:true});
+document.addEventListener('touchmove', e => {
+  if (!swOn) return;
+  const t = e.touches[0], dx = t.clientX - swX0, dy = Math.abs(t.clientY - swY0);
+  if (dy > 60){ swOn = false; return; }
+  if (Math.abs(dx) > 70){
+    swOn = false;
+    const fromRight = swX0 > innerWidth / 2;
+    showHolo(holoIdx < 0 ? 0 : (fromRight ? holoIdx + 1 : holoIdx - 1));
+  }
+}, {passive:true});
+document.addEventListener('touchend', () => { swOn = false; }, {passive:true});
 </script>
+
 <script>
 {
 const micBtn = document.createElement('button');
