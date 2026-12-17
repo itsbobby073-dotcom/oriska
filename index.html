@@ -1555,6 +1555,7 @@ addEventListener('keydown', e => {
 window.ORISKA.newTab = () => openTab(nextClosedHolo());
 window.ORISKA.tabNext = tabNext;
 window.ORISKA.closeTab = () => { if (tabActive >= 0) closeTab(tabActive); };
+window.ORISKA.openHolo = openTab;
 if (new URLSearchParams(location.search).get('tabs')){ openTab(0); openTab(1); }
 let swX0 = 0, swY0 = 0, swOn = false;
 document.addEventListener('touchstart', e => {
@@ -1587,6 +1588,7 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const A = () => window.ORISKA;
 function speak(text){
   try {
+    window.__oriskaSpeakingUntil = Date.now() + Math.min(9000, 600 + (text || '').length * 55);
     const a = A();
     if (a && a.elevenSpeak && a.elevenSpeak(text)) return;
     const u = new SpeechSynthesisUtterance(text);
@@ -1623,22 +1625,86 @@ if (!SR){
       rec.start();
     } catch { listening = false; }
   });
+  const jvsBtn = document.createElement('button');
+  jvsBtn.id = 'jvsBtn'; jvsBtn.textContent = '\uD83E\uDD16'; jvsBtn.setAttribute('aria-label', 'Jarvis always-on voice');
+  jvsBtn.style.cssText = 'position:absolute;right:14px;bottom:max(178px,calc(env(safe-area-inset-bottom) + 166px));pointer-events:auto;background:rgba(18,20,28,.78);border:1px solid rgba(255,255,255,.16);color:#f4f7ff;border-radius:999px;min-height:60px;width:62px;font-size:22px';
+  const jhud = document.getElementById('hud'); if (jhud) jhud.appendChild(jvsBtn);
+  let jarvisOn = false, jrec = null, jErr = 0, jTimer = null;
+  window.__oriskaJarvis = false;
+  function speakJarvis(text){
+    try {
+      window.__oriskaSpeakingUntil = Date.now() + Math.min(9000, 600 + (text || '').length * 55);
+      if (A() && A().elevenSpeak && A().elevenSpeak(text)) return;
+      const u = new SpeechSynthesisUtterance(text);
+      const vs = speechSynthesis.getVoices() || [];
+      const soft = n => /daniel|george|guy|adam|brian|fred|alex|david/i.test(n);
+      let v = vs.find(x => /en/i.test(x.lang) && soft(x.name)) || vs.find(x => /en/i.test(x.lang));
+      if (v) u.voice = v;
+      u.pitch = .95; u.rate = .96; speechSynthesis.speak(u);
+    } catch {}
+  }
+  function rep(en, ur){ if (jarvisOn){ speakJarvis(en); } else { speak(ur); } }
+  function jStart(){
+    try {
+      jrec = new SR(); jrec.lang = 'en-US'; jrec.interimResults = false; jrec.maxAlternatives = 3; jrec.continuous = true;
+      jrec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++){ if (handle(e.results[i][0].transcript)) break; } };
+      jrec.onend = () => { if (jarvisOn){ clearTimeout(jTimer); jTimer = setTimeout(jStart, jErr > 1 ? 3000 : 500); } };
+      jrec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){ stopJarvis(); if (A()) A().toast('Mic ki ijazat dein phir Jarvis on karein'); } else { jErr++; } };
+      jrec.start(); jErr = 0;
+    } catch { clearTimeout(jTimer); jTimer = setTimeout(jStart, 2500); }
+  }
+  function stopJarvis(){
+    jarvisOn = false; window.__oriskaJarvis = false;
+    clearTimeout(jTimer); jTimer = null;
+    try { if (jrec){ jrec.onend = null; jrec.stop(); } } catch {}
+    jrec = null; jvsBtn.textContent = '\uD83E\uDD16'; jvsBtn.style.borderColor = '';
+    if (A()) A().toast('Jarvis mode off');
+  }
+  function startJarvis(){
+    if (!SR){ if (A()) A().toast('Is browser me voice nahi chalti'); return; }
+    jarvisOn = true; window.__oriskaJarvis = true;
+    jvsBtn.style.borderColor = '#5ee0ff';
+    speakJarvis('All systems online, sir.');
+    jStart();
+  }
+  jvsBtn.addEventListener('click', () => { jarvisOn ? stopJarvis() : startJarvis(); });
 }
 function norm(s){ return (s || '').toLowerCase().replace(/[.,!?\u061F]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function handle(said){
   const t = norm(said); if (!t || !A()) return false;
   const has = (...w) => w.some(x => t.includes(x));
+  if (jarvisOn && Date.now() < (window.__oriskaSpeakingUntil || 0)) return false;
+  if (/^(hey |ok |okay )?(jarvis|jervis|jarves)[\s,.!]*$/.test(t)){ if (jarvisOn){ speakJarvis('Yes, sir?'); } else { speak('Ji?'); } return true; }
+  if (jarvisOn){
+    if (has('stop listening','jarvis off','stop jarvis','go to sleep')){ stopJarvis(); speakJarvis('Standing down, sir.'); return true; }
+    if (has('who are you','what are you')){ speakJarvis('I am Jarvis, the ORISKA assistant. At your service, sir.'); return true; }
+    if (has("i'm home",'im home','i am home','welcome me')){ speakJarvis('Welcome home, sir. All systems online.'); return true; }
+    if (has('system status','diagnostic','systems report')){ speakJarvis('All systems nominal, sir. Power at ninety eight percent.'); return true; }
+    if (has('new tab','next tab','switch tab','another tab')){ A().newTab && A().newTab(); speakJarvis('New tab open, sir.'); return true; }
+    if (has('previous tab','last tab','tab back')){ A().tabNext && A().tabNext(-1); speakJarvis('Previous tab, sir.'); return true; }
+    if (has('capture that','take a picture','screenshot')){ A().act && A().act('snap'); speakJarvis('Captured, sir.'); return true; }
+    if (has('print that','print it')){ A().act && A().act('snap'); speakJarvis('Printing now, sir.'); return true; }
+    const APPS = [[/news/, 0, 'News'], [/namaz|prayer/, 1, 'Namaz'], [/cricket|match/, 2, 'Cricket'], [/quran/, 3, 'Quran'], [/weather|mausam/, 4, 'Weather'], [/note/, 5, 'Notes'], [/gallery/, 6, 'Gallery'], [/piano/, 7, 'Piano'], [/fruit/, 8, 'Fruit Slice'], [/board/, 9, 'Whiteboard']];
+    const om = t.match(/open\s+(?:the\s+|a\s+|an\s+|my\s+)?([a-z ]+)/);
+    if (om){
+      const w = ' ' + om[1].trim() + ' ';
+      if (/youtube|video|song|music/.test(w)){ A().front('vid'); speakJarvis('Opening YouTube, sir.'); return true; }
+      if (/browser|google|website/.test(w)){ A().act && A().act('webHere'); speakJarvis('Browser open, sir.'); return true; }
+      for (let ai = 0; ai < APPS.length; ai++){ if (APPS[ai][0].test(w)){ A().openHolo && A().openHolo(APPS[ai][1]); speakJarvis('Opening ' + APPS[ai][2] + ', sir.'); return true; } }
+    }
+    if (has('show me','show news','show cricket')){ for (let ai = 0; ai < APPS.length; ai++){ if (APPS[ai][0].test(t)){ A().openHolo && A().openHolo(APPS[ai][1]); speakJarvis(APPS[ai][2] + ' on screen, sir.'); return true; } } }
+  }
   let m = t.match(/(?:play|gana|gaana|chala|laga)\w*\s+(.+)/) || t.match(/(.+)\s+(?:play karo|play|chala do|laga do)/);
   if (m && m[1] && !/news|namaz|cricket|weather|mausam|quran|game|piano|fruit|menu|youtube/.test(m[1])){
-    A().loadYTSearch(m[1]); A().front('vid'); speak(m[1] + ' chala rahi hoon'); return true;
+    A().loadYTSearch(m[1]); A().front('vid'); rep('Playing ' + m[1] + ', sir.', m[1] + ' chala rahi hoon'); return true;
   }
-  if (has('naya tab', 'new tab', 'tab kholo')){ A().newTab && A().newTab(); speak('Naya tab khul gaya'); return true; }
-  if (has('tab band', 'close tab')){ A().closeTab && A().closeTab(); speak('Tab band kar diya'); return true; }
-  if (has('news', 'khabar', '\u062E\u0628\u0631')){ A().front('news'); speak('News khol di'); return true; }
-  if (has('namaz', 'prayer', '\u0646\u0645\u0627\u0632')){ A().front('namaz'); const n = A().nextPrayer(); speak(n ? 'Agli namaz ' + n : 'Namaz ke waqt khol diye'); return true; }
-  if (has('cricket', 'score', '\u06A9\u0631\u06A9\u0679')){ A().front('cricket'); speak('Cricket scores khol diye'); return true; }
-  if (has('quran', 'ayat', 'aayat', '\u0642\u0631\u0622\u0646')){ A().front('quran'); speak('Quran khol diya'); return true; }
-  if (has('weather', 'mausam', '\u0645\u0648\u0633\u0645')){ A().front('wx'); speak('Mausam khol diya'); return true; }
+  if (has('naya tab', 'new tab', 'tab kholo')){ A().newTab && A().newTab(); rep('New tab open, sir.', 'Naya tab khul gaya'); return true; }
+  if (has('tab band', 'close tab')){ A().closeTab && A().closeTab(); rep('Tab closed, sir.', 'Tab band kar diya'); return true; }
+  if (has('news', 'khabar', '\u062E\u0628\u0631')){ A().front('news'); rep('Opening news, sir.', 'News khol di'); return true; }
+  if (has('namaz', 'prayer', '\u0646\u0645\u0627\u0632')){ A().front('namaz'); const n = A().nextPrayer(); rep(n ? 'Next prayer is ' + n + ', sir.' : 'Prayer times open, sir.', n ? 'Agli namaz ' + n : 'Namaz ke waqt khol diye'); return true; }
+  if (has('cricket', 'score', '\u06A9\u0631\u06A9\u0679')){ A().front('cricket'); rep('Cricket scores on screen, sir.', 'Cricket scores khol diye'); return true; }
+  if (has('quran', 'ayat', 'aayat', '\u0642\u0631\u0622\u0646')){ A().front('quran'); rep('Quran open, sir.', 'Quran khol diya'); return true; }
+  if (has('weather', 'mausam', '\u0645\u0648\u0633\u0645')){ A().front('wx'); rep('Weather on screen, sir.', 'Mausam khol diya'); return true; }
   if (has('stock', 'market')){ A().front('stocks'); speak('Markets khol diye'); return true; }
   if (has('spotify')){ A().act('spotify'); speak('Spotify khol rahi hoon'); return true; }
   if (has('balloon', 'pop')){ A().act('game'); speak('Game shuru'); return true; }
@@ -1646,19 +1712,19 @@ function handle(said){
   if (has('fruit', 'slice')){ A().act('fruit'); speak('Fruit slice shuru'); return true; }
   if (has('whiteboard', 'board')){ A().act('board'); speak('Whiteboard tayyar'); return true; }
   if (has('draw', 'drawing')){ A().act('draw'); speak('Air draw on'); return true; }
-  if (has('youtube')){ A().front('vid'); speak('YouTube khol diya'); return true; }
+  if (has('youtube')){ A().front('vid'); rep('YouTube open, sir.', 'YouTube khol diya'); return true; }
   if (has('browser', 'google', 'website')){ A().act('webHere'); speak('Browser khol diya'); return true; }
   if (has('menu')){ A().act('menu'); speak('Menu khul gaya'); return true; }
   if (has('recenter', 'samne')){ A().act('recenter'); speak('Sab samne le aayi'); return true; }
   if (has('space')){ A().act('worldT'); speak('Space on'); return true; }
   if (has('room')){ A().act('room'); speak('Room wapas'); return true; }
   if (has('photo', 'picture', 'snapshot')){ A().act('snap'); speak('Photo li'); return true; }
-  if (has('time', 'kitna baja', 'kitne baje')){ A().front('clock'); speak(new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})); return true; }
+  if (has('time', 'kitna baja', 'kitne baje')){ A().front('clock'); rep('It is ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + ', sir.', new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})); return true; }
   if (has('search', 'dhoondo', 'khojo')){
     const qs = t.replace(/search|dhoondo|khojo|karo|kar|do/g, '').trim();
-    if (qs){ A().searchWeb(qs); speak(qs + ' search kar rahi hoon'); return true; }
+    if (qs){ A().searchWeb(qs); rep('Searching ' + qs + ', sir.', qs + ' search kar rahi hoon'); return true; }
   }
-  if (has('close', 'band')){ A().act('close'); speak('Band kar diya'); return true; }
+  if (has('close', 'band')){ A().act('close'); rep('Closed, sir.', 'Band kar diya'); return true; }
   return false;
 }
 }
@@ -1715,6 +1781,14 @@ function handle(said){
         cx.beginPath(); cx.moveTo(x + Math.cos(an) * r * 1.15, y + Math.sin(an) * r * 1.15); cx.lineTo(x + Math.cos(an) * r2, y + Math.sin(an) * r2); cx.stroke();
         cx.fillStyle = C(.9); cx.beginPath(); cx.arc(x + Math.cos(an) * r2, y + Math.sin(an) * r2, 2, 0, 7); cx.fill();
       }
+    }
+    if (window.__oriskaJarvis){
+      const jr = 6.5 + Math.sin(ts / 320) * 2.2;
+      cx.fillStyle = 'rgba(94,224,255,' + (.5 + .28 * Math.sin(ts / 320)).toFixed(2) + ')';
+      cx.beginPath(); cx.arc(W - m - 16, H - m - 18, jr, 0, 7); cx.fill();
+      cx.fillStyle = C(.85); cx.textAlign = 'right';
+      cx.fillText('JARVIS \u00B7 LISTENING', W - m - 34, H - m - 24);
+      cx.textAlign = 'left';
     }
     if (flash > 0){ cx.fillStyle = 'rgba(225,250,255,' + (flash * .9).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); flash -= .09; }
   }
