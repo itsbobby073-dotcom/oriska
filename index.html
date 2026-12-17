@@ -1527,7 +1527,7 @@ function showTab(i){
   holoEl.style.animation = 'none'; void holoEl.offsetWidth;
   holoEl.style.animation = 'tabIn .45s cubic-bezier(.2,.9,.3,1.25) both, hFlick 2.8s .5s steps(1) infinite';
   renderTabs();
-  clearTimeout(holoT); holoT = setTimeout(() => { holoEl.hidden = true; }, 9000);
+  clearTimeout(holoT);
   if (navigator.vibrate){ try { navigator.vibrate(12); } catch (e) {} }
 }
 holoEl.addEventListener('animationend', e => { if (e.animationName === 'tabIn') holoEl.style.animation = 'hFlick 2.8s steps(1) infinite'; });
