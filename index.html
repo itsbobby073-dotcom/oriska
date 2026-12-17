@@ -4,8 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
 <title>ORISKA</title>
 <style>
 /* VOICE: playful tech demo, Quest-like calm glass
@@ -13,9 +11,9 @@
    PICTURE: floating glass screens + real 3D objects over the live camera, ghost hands
    COLOUR and TYPE: near-black glass, white ink, cyan #5ee0ff accent; system UI font
    LAYOUT: full-bleed camera, 3D panels, small HUD chip + menu sheet + tool bars */
-:root{--acc:#5ee0ff;--oh:#ffa640;--gd:#39ff88;--fh:'Orbitron',sans-serif;--ft:'Rajdhani',sans-serif;--glass:rgba(10,22,40,.74);--ink:#f4f7ff}
+:root{--acc:#5ee0ff;--glass:rgba(18,20,28,.78);--ink:#f4f7ff}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#000;color:var(--ink);font:600 17px/1.4 var(--ft),-apple-system,BlinkMacSystemFont,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:#000;color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 #cam,#env,#gl,#fx,#hands{position:fixed;inset:0;width:100%;height:100%}
 #cam{object-fit:cover;transition:opacity .5s}
 #env{display:none}
@@ -24,16 +22,9 @@ html,body{margin:0;height:100%;background:#000;color:var(--ink);font:600 17px/1.
 #world{position:fixed;inset:0;z-index:2}
 #world>div{pointer-events:none}
 .panel{pointer-events:auto;touch-action:none;background:var(--glass);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:14px;color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.45);outline:3px solid transparent;outline-offset:4px;transition:outline-color .15s}
-.panel.aim{outline-color:var(--oh)}
-.panel.held{outline-color:var(--gd)}
+.panel.aim{outline-color:rgba(94,224,255,.45)}
+.panel.held{outline-color:var(--acc)}
 .panel[hidden]{display:none}
-.panel{position:relative}
-.panel::after{content:"";position:absolute;inset:-4px;pointer-events:none;opacity:.65;background:
-linear-gradient(var(--acc),var(--acc)) left top/16px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) left top/2px 16px no-repeat,
-linear-gradient(var(--acc),var(--acc)) right top/16px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) right top/2px 16px no-repeat,
-linear-gradient(var(--acc),var(--acc)) left bottom/16px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) left bottom/2px 16px no-repeat,
-linear-gradient(var(--acc),var(--acc)) right bottom/16px 2px no-repeat,linear-gradient(var(--acc),var(--acc)) right bottom/2px 16px no-repeat}
-.panel h1,.panel h2,.panel h3,.hh .hT,#holo .hT,#holo .hName,.ct,.tbt{font-family:var(--fh);letter-spacing:.5px}
 .scr{border-radius:16px;overflow:hidden;background:#000;aspect-ratio:16/9}
 .scr{transform:translateZ(0);-webkit-backface-visibility:hidden;backface-visibility:hidden}
 .scr iframe{width:100%;height:100%;border:0;display:block}
@@ -84,8 +75,6 @@ button.flash{transform:scale(.92);background:var(--acc);color:#001018}
 .rclose{width:52px;height:52px;margin:-26px 0 0 -26px;font-size:22px}
 .app.hover{transform:scale(1.18);border-color:#fff;z-index:2}.app.hover span{display:block;font-size:15px;background:rgba(0,0,0,.7);padding:3px 8px;border-radius:8px}
 @keyframes pop{from{transform:scale(0);opacity:0}}
-.app::after{content:'';position:absolute;inset:-15px;border-radius:50%}
-.app.hover{box-shadow:0 0 20px rgba(94,224,255,.85),0 0 44px rgba(94,224,255,.35)}
 .kout{min-height:60px;background:rgba(0,0,0,.45);border-radius:14px;padding:14px 18px;font-size:26px;margin-bottom:10px;display:flex;align-items:center;overflow:hidden;white-space:nowrap}
 .kcar{display:inline-block;width:2px;height:30px;background:var(--acc);margin-left:2px;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
@@ -105,147 +94,24 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #toast{position:absolute;left:50%;top:130px;transform:translateX(-50%);background:rgba(0,0,0,.75);padding:10px 16px;border-radius:14px;font-size:15px;opacity:0;transition:opacity .3s;width:max-content;max-width:88vw;text-align:center}
 #start{position:fixed;inset:0;z-index:9;display:grid;place-items:center;padding:24px;background:radial-gradient(120% 80% at 50% 0%,#12324a 0%,#05070c 60%);overflow:hidden}
 #start .card{max-width:460px;text-align:center;position:relative;z-index:2}
-#lens{position:relative;width:180px;height:180px;margin:0 auto}
-#lens svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
-#lens circle{fill:none;stroke:var(--acc);stroke-width:2.5;stroke-dasharray:534;stroke-dashoffset:534;filter:drop-shadow(0 0 12px rgba(94,224,255,.8));animation:draw 1.1s .3s cubic-bezier(.6,0,.3,1) forwards}
-#lens svg.s2 circle{stroke-width:1.2;stroke-dasharray:490;stroke-dashoffset:490;opacity:.45;animation:draw 1.1s .5s cubic-bezier(.6,0,.3,1) forwards}
-#lens .arc{position:absolute;inset:16px;border-radius:50%;border:2px solid transparent;border-top-color:var(--acc);border-right-color:rgba(94,224,255,.35);opacity:0;animation:spin 1.15s .55s linear infinite,arcIn .3s .55s forwards}
-#lens .iris{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--acc);box-shadow:0 0 24px var(--acc),0 0 60px rgba(94,224,255,.5);opacity:0;animation:iris .5s .2s forwards,irisPulse 2.4s .9s ease-in-out infinite}
-@keyframes draw{to{stroke-dashoffset:0}}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes arcIn{to{opacity:1}}
-@keyframes iris{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
-@keyframes irisPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
-#logo{position:relative;display:flex;justify-content:center;gap:2px;font-size:56px;font-weight:800;letter-spacing:.14em;line-height:1;margin:18px 0 8px;overflow:hidden}
-#logo span{display:inline-block;opacity:0;filter:blur(8px)}
-#logo span.d{animation:drop .55s cubic-bezier(.2,.9,.3,1.3) forwards}
-#logo span.u{animation:rise .55s cubic-bezier(.2,.9,.3,1.3) forwards}
-#logo span.a{color:var(--acc);text-shadow:0 0 30px rgba(94,224,255,.55)}
-@keyframes drop{from{opacity:0;transform:translateY(-34px) scaleY(.6);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
-@keyframes rise{from{opacity:0;transform:translateY(34px) scaleY(.6);filter:blur(8px)}to{opacity:1;transform:none;filter:blur(0)}}
-#logo::after{content:"";position:absolute;top:-6px;bottom:-6px;width:34%;left:-40%;background:linear-gradient(100deg,transparent,rgba(94,224,255,.5),transparent);transform:skewX(-18deg);animation:sweep .9s 1.95s forwards;pointer-events:none}
-@keyframes sweep{to{left:120%}}
-#rule{width:0;height:2px;margin:0 auto 16px;background:linear-gradient(90deg,transparent,var(--acc),transparent);animation:rule .8s 1.75s forwards}
-@keyframes rule{to{width:230px}}
-#tag{color:#c3cce0;font-size:16px;margin:0 0 4px;opacity:0;animation:fadeUp .7s 2.05s forwards}
+#logo{display:flex;justify-content:center;gap:3px;font-size:62px;font-weight:800;letter-spacing:.08em;line-height:1;margin-top:8px}
+#logo span{display:inline-block;opacity:0;transform:translateY(28px) scale(.6);filter:blur(12px);animation:lin .8s cubic-bezier(.2,.9,.3,1.25) forwards}
+#logo span.a{color:var(--acc);text-shadow:0 0 34px rgba(94,224,255,.55)}
+@keyframes lin{to{opacity:1;transform:none;filter:blur(0)}}
+#tag{color:#c3cce0;font-size:16px;margin:14px 0 4px;opacity:0;animation:fadeUp .7s .95s forwards}
 @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-#feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 20px;opacity:0;animation:fadeUp .7s 2.3s forwards}
+#feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0 20px;opacity:0;animation:fadeUp .7s 1.25s forwards}
 #feat b{font-size:12px;font-weight:600;color:#9fe9ff;background:rgba(94,224,255,.1);border:1px solid rgba(94,224,255,.25);border-radius:999px;padding:6px 12px}
-#founder{margin:0 0 18px;font-size:15px;color:#aab4cc;opacity:0;animation:fadeUp .7s 2.55s forwards}
+#founder{margin:0 0 18px;font-size:15px;color:#aab4cc;opacity:0;animation:fadeUp .7s 1.55s forwards}
 #founder b{color:#fff}
-#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0;border-radius:999px;opacity:0;animation:goIn .6s 2.8s forwards,glow 2.4s 3.3s infinite}
+#go{width:100%;min-height:58px;font-size:19px;background:var(--acc);color:#001018;border:0;border-radius:999px;opacity:0;animation:goIn .7s 1.85s forwards,glow 2.4s 2.6s infinite}
 #go:disabled{opacity:.55;animation:none}
 @keyframes goIn{to{opacity:1}}
 @keyframes glow{0%,100%{box-shadow:0 0 0 rgba(94,224,255,0)}50%{box-shadow:0 0 36px rgba(94,224,255,.45)}}
 #st{margin-top:14px;font-size:15px;color:#9fe9ff;min-height:22px}
-/* ---------- hologram swipe ---------- */
-#holo{position:fixed;z-index:60;left:50%;top:44%;width:min(78vw,400px);transform:translate(-50%,-50%);border-radius:18px;padding:26px 20px 20px;text-align:center;color:#dffaff;background:linear-gradient(160deg,rgba(10,40,58,.72),rgba(4,10,18,.6));border:1.5px solid rgba(94,224,255,.65);box-shadow:0 0 24px rgba(94,224,255,.35),inset 0 0 30px rgba(94,224,255,.12);backdrop-filter:blur(6px);animation:hIn .5s cubic-bezier(.2,.9,.3,1.2) both,hFlick 2.8s .6s steps(1) infinite}
-#holo::before{content:"";position:absolute;inset:0;border-radius:18px;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(94,224,255,.09) 0 2px,transparent 2px 5px),linear-gradient(rgba(94,224,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(94,224,255,.06) 1px,transparent 1px);background-size:100% 100%,100% 26px,26px 100%}
-#holo::after{content:"";position:absolute;left:8%;right:8%;top:0;height:2px;border-radius:2px;background:var(--acc);filter:blur(1px);opacity:.8;animation:hScan 2.4s linear infinite;pointer-events:none}
-@keyframes hScan{0%{top:2%}100%{top:98%}}
-@keyframes hIn{from{opacity:0;transform:translate(-50%,-50%) scale(.7)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes hFlick{0%,100%{opacity:1}6%{opacity:.55}9%{opacity:1}54%{opacity:1}56%{opacity:.7}58%{opacity:1}}
-#holo .hIc{font-size:44px;filter:drop-shadow(0 0 14px rgba(94,224,255,.8))}
-#holo .hName{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:.06em;text-shadow:0 0 18px rgba(94,224,255,.6)}
-#holo .hHint{font-size:12.5px;color:#9fe9ff;margin-top:8px;opacity:.85}
-#holo .hName{font-size:25px;font-weight:700}
-#holo.aim{border-color:var(--oh);box-shadow:0 0 26px rgba(255,166,64,.5),inset 0 0 30px rgba(255,166,64,.15)}
-#holo.held{border-color:var(--gd);box-shadow:0 0 26px rgba(57,255,136,.5),inset 0 0 30px rgba(57,255,136,.15)}
-#holo .hIdx{font-size:11px;color:#5ee0ff;opacity:.6;margin-top:10px;letter-spacing:.2em}
-/* ---------- Jarvis holographic tabs + HUD ---------- */
-#hudfx{position:fixed;left:0;top:0;width:100%;height:100%;z-index:40;pointer-events:none;mix-blend-mode:screen}
-#tabbar{position:fixed;z-index:61;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;max-width:94vw;overflow-x:auto;padding:4px 6px;border-radius:14px;background:rgba(6,14,22,.55);border:1px solid rgba(94,224,255,.35);backdrop-filter:blur(6px);scrollbar-width:none;pointer-events:auto}
-#tabbar::-webkit-scrollbar{display:none}
-#tabbar[hidden]{display:none}
-.tb{display:flex;align-items:center;gap:4px;min-height:32px;padding:0 8px;border-radius:10px;border:1px solid rgba(94,224,255,.3);background:rgba(10,30,44,.55);color:#dffaff;font-size:12px;white-space:nowrap;pointer-events:auto}
-.tb.on{border-color:rgba(94,224,255,.95);background:rgba(94,224,255,.16);box-shadow:0 0 12px rgba(94,224,255,.4)}
-.tb .tbi{font-size:14px}
-.tb .tbx{margin-left:2px;opacity:.65;font-size:14px;padding:0 2px}
-.tb.new{font-size:17px;min-width:32px;justify-content:center}
-#holo .hc{position:absolute;width:16px;height:16px;border:2px solid var(--acc);pointer-events:none;filter:drop-shadow(0 0 6px rgba(94,224,255,.8))}
-.hc1{left:-3px;top:-3px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
-.hc2{right:-3px;top:-3px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
-.hc3{left:-3px;bottom:-3px;border-right:0;border-top:0;border-radius:0 0 0 8px}
-.hc4{right:-3px;bottom:-3px;border-left:0;border-top:0;border-radius:0 0 8px 0}
-@keyframes tabIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotateX(16deg);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-@keyframes tabOut{to{opacity:0;transform:translate(-50%,-50%) scale(.55) rotateX(12deg);filter:blur(8px)}}
-/* ---------- Holo Desk vibe ---------- */
-#holo{padding:44px 20px 18px;background:linear-gradient(165deg,rgba(7,28,42,.8),rgba(3,9,16,.66));transition:box-shadow .25s,border-color .25s}
-#holo,#chip,.radial{touch-action:none}
-#holo .hh{position:absolute;left:12px;right:12px;top:10px;display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
-#holo .hT{font-size:9px;letter-spacing:.2em;color:#7fdcff;opacity:.75}
-#holo .hx{min-height:26px;height:26px;width:26px;padding:0;border-radius:50%;border:1px solid rgba(255,95,109,.65);background:rgba(255,95,109,.16);color:#ff97a0;font-size:13px;line-height:1;box-shadow:0 0 10px rgba(255,95,109,.35)}
-#holo.grab{border-color:#ffb35c!important;box-shadow:0 0 30px rgba(255,179,92,.45),inset 0 0 30px rgba(255,179,92,.1)!important}
-#holo.drop{border-color:#3ddc84!important;box-shadow:0 0 30px rgba(61,220,132,.5)!important}
-#holorow{position:fixed;z-index:59;left:50%;bottom:max(12px,calc(env(safe-area-inset-bottom) + 8px));transform:translateX(-50%);display:flex;gap:9px;max-width:min(96vw,520px);overflow-x:auto;padding:9px 12px 22px;border-radius:999px;background:rgba(4,10,18,.55);border:1px solid rgba(94,224,255,.25);backdrop-filter:blur(8px);pointer-events:auto;scrollbar-width:none;scroll-snap-type:x proximity;scroll-behavior:smooth}
-#holorow::-webkit-scrollbar{display:none}
-#holorow2{position:fixed;z-index:59;left:50%;bottom:calc(max(12px,calc(env(safe-area-inset-bottom) + 8px)) + 60px);transform:translateX(-50%);display:flex;gap:7px;max-width:min(96vw,430px);overflow-x:auto;padding:5px 8px;border-radius:999px;background:rgba(4,10,18,.4);border:1px solid rgba(94,224,255,.18);backdrop-filter:blur(8px);pointer-events:auto;scrollbar-width:none}
-#holorow2::-webkit-scrollbar{display:none}
-#caption{position:fixed;z-index:71;left:50%;bottom:calc(max(12px,calc(env(safe-area-inset-bottom) + 8px)) + 118px);transform:translateX(-50%);max-width:86vw;padding:8px 14px;border-radius:14px;background:rgba(4,10,18,.74);border:1px solid rgba(94,224,255,.35);color:#dffaff;font:600 15px/1.35 var(--ft);text-align:center;backdrop-filter:blur(8px)}
-#addapp{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.5);pointer-events:auto}
-#addapp[hidden]{display:none}
-.aaCard{background:linear-gradient(165deg,rgba(7,28,42,.94),rgba(3,9,16,.92));border:1.5px solid rgba(94,224,255,.6);border-radius:18px;padding:18px;width:min(88vw,340px);box-shadow:0 0 34px rgba(94,224,255,.35)}
-.aaCard h3{margin:0 0 12px;font-family:var(--fh),sans-serif;color:#dffaff;letter-spacing:.5px}
-.aaCard input{width:100%;margin-bottom:10px}
-.aaCard .row{display:flex;gap:10px;justify-content:center}
-#holorow::-webkit-scrollbar{display:none}
-#holorow[hidden]{display:none}
-.hri{position:relative;width:46px;height:46px;min-height:0;padding:0;border-radius:50%;flex:0 0 auto;border:1.5px solid rgba(94,224,255,.45);background:radial-gradient(circle at 32% 28%,rgba(120,230,255,.45),rgba(10,30,52,.88) 72%);color:#eaffff;font-size:21px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(94,224,255,.35),inset 0 0 10px rgba(94,224,255,.2);scroll-snap-align:center;transition:transform .18s,opacity .18s,box-shadow .18s;transform:scale(.88);opacity:.78}
-.hri .nm{position:absolute;left:50%;bottom:-15px;transform:translateX(-50%);font:700 9.5px var(--ft),sans-serif;color:#bfefff;white-space:nowrap;text-shadow:0 0 6px rgba(94,224,255,.6);opacity:0;transition:opacity .18s;pointer-events:none}
-.hri.big{transform:scale(1.24);opacity:1;border-color:var(--acc);box-shadow:0 0 26px rgba(94,224,255,.7),inset 0 0 12px rgba(94,224,255,.35)}
-.hri.big .nm{opacity:1}
-.hri.add{border-style:dashed}
-.hri.on{border-color:#5ee0ff;background:rgba(94,224,255,.28);box-shadow:0 0 16px rgba(94,224,255,.55)}
-#chip{position:fixed;z-index:58;left:14px;top:64px;min-width:106px;padding:10px 14px;border-radius:14px;background:rgba(6,14,22,.62);border:1px solid rgba(94,224,255,.45);box-shadow:0 0 18px rgba(94,224,255,.22);backdrop-filter:blur(6px);color:#dffaff;pointer-events:auto;text-align:center;transition:box-shadow .25s,border-color .25s}
-#chip .ct{font-size:24px;font-weight:700;letter-spacing:.04em}
-#chip .cd{font-size:9px;color:#9fe9ff;letter-spacing:.16em;margin-top:2px}
-#chip.grab{border-color:#ffb35c!important;box-shadow:0 0 24px rgba(255,179,92,.45)!important}
-#chip.drop{border-color:#3ddc84!important;box-shadow:0 0 24px rgba(61,220,132,.5)!important}
-.radial{position:fixed;z-index:62;left:50%;top:42%;width:min(74vw,310px);aspect-ratio:1/1;transform:translate(-50%,-50%) scale(.55);opacity:0;pointer-events:none;transition:opacity .25s,transform .3s cubic-bezier(.2,.9,.3,1.3);touch-action:none}
-.radial.on{opacity:1;transform:translate(-50%,-50%) scale(1);pointer-events:auto}
-#radial .rw{position:absolute;inset:0;border-radius:50%;border:2px solid rgba(94,224,255,.5);background:radial-gradient(circle,rgba(10,40,58,.4),rgba(4,10,18,.6));box-shadow:0 0 30px rgba(94,224,255,.3),inset 0 0 44px rgba(94,224,255,.1);transition:box-shadow .25s,border-color .25s}
-.radial.grab .rw{border-color:#ffb35c;box-shadow:0 0 30px rgba(255,179,92,.45)}
-.radial.drop .rw{border-color:#3ddc84;box-shadow:0 0 30px rgba(61,220,132,.5)}
-.radial .rc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;aspect-ratio:1/1;border-radius:50%;background:rgba(10,30,44,.78);border:1.5px solid rgba(94,224,255,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 16px rgba(94,224,255,.35)}
-.radial .rc span{font-size:26px;line-height:1}
-.radial .rc b{font-size:9px;color:#9fe9ff;margin-top:4px;letter-spacing:.12em;font-weight:600}
-.radial .ro{position:absolute;width:52px;height:52px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid rgba(94,224,255,.45);background:rgba(8,20,32,.85);color:#dffaff;font-size:22px;display:flex;align-items:center;justify-content:center;box-shadow:0 0 12px rgba(94,224,255,.3);transform:translate(-50%,-50%)}
-.radial .ro.pow{border-color:#ff5f6d;color:#ff8a93;box-shadow:0 0 14px rgba(255,95,109,.45)}
-.radial .ro.hot{border-color:#3ddc84;color:#baffd9;box-shadow:0 0 20px rgba(61,220,132,.75);transform:translate(-50%,-50%) scale(1.2)}
-#menuBtn{display:none!important}
-#holorow,#holorow2{display:none!important}
-#vig{position:fixed;inset:0;z-index:40;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.5) 100%)}
-#pages{position:fixed;z-index:72;left:50%;top:46%;width:min(88vw,432px);transform:translate(-50%,-50%);background:linear-gradient(165deg,rgba(7,28,42,.72),rgba(3,9,16,.66));border:1.5px solid rgba(94,224,255,.55);border-radius:22px;padding:12px 10px 32px;backdrop-filter:blur(10px);box-shadow:0 0 40px rgba(94,224,255,.35),inset 0 0 30px rgba(94,224,255,.08);pointer-events:auto;touch-action:pan-y}
-#pages[hidden]{display:none}
-.pgHead{font-family:var(--fh),sans-serif;font-weight:700;font-size:11px;letter-spacing:.24em;color:#9fe9ff;text-align:center;margin-bottom:10px}
-.pgView{overflow:hidden;border-radius:14px}
-.pgTrack{display:flex;transition:transform .32s cubic-bezier(.2,.9,.3,1.15)}
-.pg{flex:0 0 100%;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:4px 6px;justify-items:center}
-.pgIt{width:100%;max-width:106px;min-height:0;aspect-ratio:1/.92;border-radius:16px;border:1.5px solid rgba(94,224,255,.4);background:radial-gradient(circle at 32% 26%,rgba(120,230,255,.4),rgba(10,30,52,.85) 75%);color:#eaffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:26px;font-family:var(--ft),sans-serif;box-shadow:0 0 14px rgba(94,224,255,.3)}
-.pgIt b{font-size:10.5px;font-weight:600;letter-spacing:.04em;text-align:center;padding:0 4px}
-.pgIt.exit{border-color:rgba(255,95,109,.65);color:#ffb9c0;box-shadow:0 0 14px rgba(255,95,109,.35)}
-.pgIt.add{border-style:dashed}
-.pgIt:hover{border-color:var(--acc);box-shadow:0 0 24px rgba(94,224,255,.65)}
-.pgDots{position:absolute;left:0;right:0;bottom:9px;display:flex;gap:6px;justify-content:center}
-.pgDots i{width:7px;height:7px;border-radius:50%;background:rgba(94,224,255,.3);transition:background .2s,box-shadow .2s}
-.pgDots i.on{background:var(--acc);box-shadow:0 0 8px rgba(94,224,255,.8)}
-.clapFx{position:fixed;z-index:95;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;border:3px solid rgba(94,224,255,.9);box-shadow:0 0 26px rgba(94,224,255,.6);pointer-events:none;animation:clapW .85s ease-out both}
-@keyframes clapW{from{transform:scale(.2);opacity:1}to{transform:scale(9);opacity:0}}
-#holo .hLoad{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;gap:10px;background:rgba(3,9,16,.74);border-radius:inherit;color:#bfefff;font:600 15px var(--ft),sans-serif}
-#holo .hLoad .spin{width:22px;height:22px;border-radius:50%;border:3px solid rgba(94,224,255,.25);border-top-color:#5ee0ff;animation:spinR 1s linear infinite}
-@keyframes spinR{to{transform:rotate(360deg)}}
-.clk .cbar{height:8px;border-radius:6px;background:rgba(94,224,255,.18);margin-top:12px;overflow:hidden}
-.clk .cbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#5ee0ff,#39ff88);border-radius:6px;transition:width 1s}
-.meters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 2px}
-.met{display:flex;flex-direction:column;align-items:center;gap:3px}
-.met svg{width:62px;height:62px;transform:rotate(-90deg)}
-.met circle{fill:none;stroke-width:7}
-.met .bg{stroke:rgba(94,224,255,.15)}
-.met .fg{stroke:#5ee0ff;stroke-linecap:round;stroke-dasharray:213.6;stroke-dashoffset:213.6;transition:stroke-dashoffset .5s,stroke .3s}
-.met b{font-family:var(--ft),sans-serif;font-size:12px;color:#dffaff}
-.met span{font-family:var(--ft),sans-serif;font-size:9px;letter-spacing:.08em;color:#9fe9ff}
+.orb{position:absolute;border-radius:50%;filter:blur(1px);background:radial-gradient(circle,rgba(94,224,255,.5),rgba(94,224,255,0) 70%);animation:float 9s ease-in-out infinite;z-index:1}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-26px)}}
 </style>
-<div id="tabbar" hidden></div><div id="holo" hidden><i class="hc hc1"></i><i class="hc hc2"></i><i class="hc hc3"></i><i class="hc hc4"></i><div class="hh"><span class="hT">ORISKA PANEL</span><button class="hx" aria-label="Close panel">×</button></div><div class="hIc"></div><div class="hName"></div><div class="hHint">Swipe = pages · Pinch khali jagah = menu · Pinch = kholo aur drag · Panel me pinch = scroll · Do haath = zoom · Mutthi 1s = pause · Taali = sab band</div><div class="hIdx"></div><div class="hLoad" hidden><span class="spin"></span>Loading…</div></div><div id="holorow" hidden></div><div id="holorow2" hidden></div><div id="caption" hidden></div><div id="addapp" hidden><div class="aaCard"><h3>Add app</h3><input id="aaName" placeholder="App ka naam" autocomplete="off"><input id="aaUrl" placeholder="Link (https://...)" inputmode="url" autocomplete="off" autocapitalize="off"><div class="row"><button id="aaSave">Save</button><button id="aaCancel">Cancel</button></div></div></div><div id="vig"></div><div id="pages" hidden><div class="pgHead" id="pgName">APP PAGES</div><div class="pgView"><div class="pgTrack" id="pgTrack"></div></div><div class="pgDots" id="pgDots"></div></div><div id="chip" hidden><div class="ct">--:--</div><div class="cd">ORISKA · LOCAL TIME</div></div><div id="radial" class="radial"><div class="rw"></div><div class="rc"><span>⚙️</span><b>CONTROLS</b></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -255,7 +121,6 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="world"></div>
 <canvas id="fx"></canvas>
 <canvas id="hands"></canvas>
-<canvas id="hudfx"></canvas>
 
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
@@ -296,11 +161,11 @@ button.sel{border-color:var(--acc);color:var(--acc)}
     <h3>Browser</h3>
     <div class="row"><input id="wurl" placeholder="Website or search" inputmode="url" autocomplete="off" autocapitalize="off"><button data-act="wOpenUrl">Open</button></div>
     <h3>Screens</h3>
-    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="camFlip">Flip camera</button><button data-act="beep">Sound test</button></div>
+    <div class="row"><button data-act="recenter">Bring all here</button><button data-act="wx" id="bWx">Hide weather</button><button data-act="clearObj">Remove 3D objects</button><button data-act="skel">Hide hands</button><button data-act="swapLR">Swap left/right</button><button data-act="resetLayout">Reset layout</button><button data-act="beep">Sound test</button></div>
     <h3>Drawings</h3>
     <div class="row"><button data-act="clearDraw">Clear drawings</button><button data-act="keepDraw" id="bKeep">Keep drawings: Off</button></div>
     <h3>Play a YouTube link</h3>
-    <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Yahin chalao</button><button data-act="ytTab">Naya tab</button></div>
+    <div class="row"><input id="url" placeholder="Paste a YouTube link" inputmode="url" autocomplete="off"><button data-act="load">Play</button></div>
     <div class="row"><button data-act="close">Close menu</button></div>
   </div>
   <button id="menuBtn" data-act="menu">Menu</button>
@@ -311,15 +176,12 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 </div>
 
 <div id="start">
+  <div class="orb" style="left:8%;top:18%;width:90px;height:90px"></div>
+  <div class="orb" style="right:10%;top:30%;width:60px;height:60px;animation-delay:1.4s"></div>
+  <div class="orb" style="left:20%;bottom:16%;width:70px;height:70px;animation-delay:2.6s"></div>
+  <div class="orb" style="right:16%;bottom:24%;width:46px;height:46px;animation-delay:3.4s"></div>
   <div class="card">
-    <div id="lens">
-      <svg viewBox="0 0 190 190"><circle cx="95" cy="95" r="85"/></svg>
-      <svg viewBox="0 0 190 190" class="s2"><circle cx="95" cy="95" r="78"/></svg>
-      <div class="arc"></div>
-      <div class="iris"></div>
-    </div>
-    <div id="logo"><span class="a d" style="animation-delay:1.32s">O</span><span class="u" style="animation-delay:1.4s">R</span><span class="a d" style="animation-delay:1.48s">I</span><span class="u" style="animation-delay:1.56s">S</span><span class="a d" style="animation-delay:1.64s">K</span><span class="u" style="animation-delay:1.72s">A</span></div>
-    <div id="rule"></div>
+    <div id="logo"><span class="a" style="animation-delay:.05s">O</span><span class="a" style="animation-delay:.16s">R</span><span class="a" style="animation-delay:.27s">I</span><span class="a" style="animation-delay:.38s">S</span><span class="a" style="animation-delay:.49s">K</span><span class="a" style="animation-delay:.6s">A</span></div>
     <p id="tag">Aapka phone, ek premium mixed-reality headset. Sab live: search, songs, news, namaz, cricket aur games.</p>
     <div id="feat"><b>🎙 Voice</b><b>▶ Live YouTube</b><b>📰 News</b><b>🕌 Namaz</b><b>🏏 Cricket</b><b>🎹 Piano</b></div>
     <p id="founder">Founder &amp; Creator — <b>BASIR</b></p>
@@ -393,14 +255,12 @@ const vid = makePanel(`
     <button data-act="flat" data-p="vid">👆 Touch</button><button data-act="mute" class="muteB">Sound on</button><button data-act="closer">Bigger</button><button data-act="farther">Smaller</button>
   </div>`, 760, '', 1950);
 const info = makePanel(`
-  <h2>System</h2>
-  <div class="meters">
-    <div class="met"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="34"/><circle class="fg" cx="42" cy="42" r="34" id="mNet"/></svg><b id="mNetV">--</b><span>Internet</span></div>
-    <div class="met"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="34"/><circle class="fg" cx="42" cy="42" r="34" id="mFps"/></svg><b id="mFpsV">--</b><span>FPS</span></div>
-    <div class="met"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="34"/><circle class="fg" cx="42" cy="42" r="34" id="mBat"/></svg><b id="mBatV">--</b><span>Battery</span></div>
-    <div class="met"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="34"/><circle class="fg" cx="42" cy="42" r="34" id="mSto"/></svg><b id="mStoV">--</b><span>Storage</span></div>
-  </div>
-  <p class="sub" style="text-align:center">Point + hold = click · Pinch = click aur drag · Mic se: play gana, news, namaz</p>`, 420, 'info');
+  <h2>Hand controls</h2>
+  <p><b>Point</b> your index finger at a button and hold still to click</p>
+  <p><b>Pinch</b> thumb + index also clicks</p>
+  <p><b>Pinch + hold</b> on a screen to move it, on a 3D object to spin it</p>
+  <p><b>Both hands pinching</b>, pull apart to resize</p>
+  <p><b>Open palm, hold still</b> for the menu</p><p><b>Mic button</b> dabao aur bolo: play gana, news, namaz, cricket, weather</p>`, 400, 'info');
 const web = makePanel(`
   <div class="wbar"><button data-act="wBack">Back</button><button data-act="wReload">Reload</button>
     <a class="btn wOpen" target="_blank" rel="noopener">Open in Safari</a><button data-act="flat" data-p="web">👆 Touch</button><button data-act="wClose">Close</button></div>
@@ -660,7 +520,7 @@ function openWeb(u, push = true){
   q(web, '.wf').src = u; q(web, '.wOpen').href = u; toast('Loading… if it stays blank, tap Open in Safari');
   if (web.element.hidden) front(web);
 }
-const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span><div class="cbar"><i></i></div></div>`, 330, 'clockp');
+const clock = makePanel(`<div class="clk"><b class="t">--:--</b><span class="d"></span></div>`, 330, 'clockp');
 const wx = makePanel(`<div class="wx"><div class="wxTop"><b class="wxT">--°</b><span class="wxI">⛅</span></div>
   <div id="wxC" class="wxC">Getting weather…</div><div class="sub wxL"></div><div class="hrs wxH"></div></div>`, 380, 'wxp');
 
@@ -1008,42 +868,21 @@ const APPS = [
   ['YouTube', '▶', '#ff2d2d', 'ytHere'], ['Browser', '🌐', '#3d7cff', 'webHere'], ['Spotify', '♫', '#1db954', 'spotify'],
   ['Maps', '📍', '#34a853', 'maps'], ['Keyboard', '⌨', '#6c7385', 'kb'], ['Draw', '✎', '#ff4f9a', 'draw'],
   ['Pop game', '🎈', '#ffb020', 'game'], ['3D', '🧊', '#14b8d6', 'obj'], ['Space', '✦', '#6b4cff', 'worldT'],
-  ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '📷', '#d62976', 'ext', 'https://instagram.com'],
+  ['Weather', '☀', '#f5a623', 'wxHere'], ['Instagram', '◎', '#d62976', 'ext', 'https://instagram.com'],
   ['X', '𝕏', '#222', 'ext', 'https://x.com'], ['Stocks', '📈', '#0f9d58', 'stHere'], ['Netflix', 'N', '#e50914', 'ext', 'https://www.netflix.com'], ['Snapshot', '📸', '#ff7a1a', 'snap'], ['PS5', '🎮', '#2f5bd3', 'psHere'], ['News', '📰', '#e53935', 'newsHere'], ['Namaz', '🕌', '#0f9d58', 'namazHere'], ['Cricket', '🏏', '#1e88e5', 'cricketHere'], ['Quran', '📖', '#00897b', 'quranHere'], ['Settings', '⚙', '#555b6e', 'menu']
 ];
 const ringEl = $('#ring');
 ringEl.innerHTML = APPS.map(([n, ic, c, a, u], i) => {
   const ang = -Math.PI / 2 + i * Math.PI * 2 / APPS.length, R = 152;
-  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px;background:${c};animation-delay:${i * 8}ms">${ic}<span>${n}</span></button>`;
+  return `<button class="app" data-act="${a}" ${u ? `data-u="${u}"` : ''} style="left:${(Math.cos(ang) * R).toFixed(1)}px;top:${(Math.sin(ang) * R).toFixed(1)}px;background:${c};animation-delay:${i * 18}ms">${ic}<span>${n}</span></button>`;
 }).join('') + `<button class="app rclose" data-act="ringClose" style="left:0;top:0;background:rgba(0,0,0,.55)">✕<span>Close</span></button>`;
-let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0, ringDock = false, dockToastShown = false;
-const dockScale = () => Math.min(1, (W - 40) / 420, (H - 150) / 430);
-function dockLayout(){
-  const sk = dockScale(), items = [...ringEl.querySelectorAll('.app')], rows = Math.ceil(items.length / 2);
-  const step = Math.min(74, ((H - 130) / rows) / sk);
-  items.forEach((el, i) => {
-    const col = i % 2, row = (i - col) / 2;
-    el.style.left = (col ? -106 / sk : -44 / sk).toFixed(1) + 'px';
-    el.style.top = (70 / sk + row * step + (col ? step / 2 : 0)).toFixed(1) + 'px';
-  });
-}
-function showRing(x, y){
-  ringOn = true; ringDock = true; ringKeep = 4; ringEl.hidden = false; ringX = W; ringY = 0; dockRectT = 0;
-  dockLayout(); ringAt(x, y, 1);
-  if (!dockToastShown){ dockToastShown = true; toast('App dock khul gaya: ungli utha kar icon par point karo aur aadha second ruko'); }
-}
+let ringOn = false, ringKeep = 0, ringX = 0, ringY = 0;
+function showRing(x, y){ ringOn = true; ringKeep = 3.5; ringEl.hidden = false; ringX = x; ringY = y; ringAt(x, y, 1); ringEl.innerHTML = ringEl.innerHTML; }
 function hideRing(){ ringOn = false; ringEl.hidden = true; }
 function ringAt(x, y, k = .35){
-  if (ringDock){
-    ringEl.style.transform = `translate(${W}px,0) scale(${dockScale().toFixed(3)})`;
-    return;
-  }
   const R = 185; x = Math.min(Math.max(x, R), W - R); y = Math.min(Math.max(y, R + 40), H - R - 20);
-  ringX += (x - ringX) * k; ringY += (y - ringY) * k;
-  ringEl.style.transform = `translate(${ringX}px,${ringY}px) scale(${dockScale().toFixed(3)})`;
+  ringX += (x - ringX) * k; ringY += (y - ringY) * k; ringEl.style.transform = `translate(${ringX}px,${ringY}px)`;
 }
-addEventListener('resize', () => { if (ringOn && ringDock) dockLayout(); });
-if (new URLSearchParams(location.search).has('dock')) setTimeout(() => { if (!ringOn) showRing(W - 40, H / 2); }, 1200);
 function toggleMenu(v){ menu.hidden = v === undefined ? !menu.hidden : !v; }
 let toastT;
 function toast(t){ const el = $('#toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => el.style.opacity = 0, 2200); }
@@ -1088,10 +927,6 @@ const acts = {
   beep: () => { try { const a = new (window.AudioContext || window.webkitAudioContext)(), o = a.createOscillator(), g = a.createGain();
       o.frequency.value = 660; g.gain.value = .25; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .4);
       toast('Heard a beep? Then the phone is fine. If not: volume up, Silent mode off'); } catch { toast('Tap Sound test with your finger'); } },
-  vidHere: () => front(NAMED.vid),
-  infoHere: () => front(NAMED.info),
-  clockHere: () => front(clock),
-  ytTab: () => { const v = ($('#url') || {}).value || ''; const id = parseId(v); let u; if (id) u = 'https://www.youtube.com/watch?v=' + id; else if (v.trim()) u = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(v.trim()); else u = 'https://www.youtube.com'; openSocial(u, 'YouTube'); },
   resetLayout: () => { try { localStorage.removeItem(LKEY); } catch {} layout(); toast('Layout reset'); },
   stHere: () => { if (!q(stocks, '.stf').src) stockOverview(); front(stocks); },
   stSym: e => stockChart(e.dataset.s, e.dataset.n), stOverview: () => stockOverview(), stClose: () => { stocks.element.hidden = true; },
@@ -1099,7 +934,6 @@ const acts = {
   swapLR: () => { swapLR = !swapLR; toast('Swapped. Your hands are now labelled the other way'); },
   recenter: () => { layout(); objects.forEach((o, i) => o.position.copy(flatFwd().applyAxisAngle(UP, (i - (objects.length - 1) / 2) * .35)).multiplyScalar(900)); toast('Moved everything in front of you'); },
   skel: e => { showSkel = !showSkel; e.textContent = showSkel ? 'Hide hands' : 'Show hands'; },
-  camFlip: async () => { try { const old = cam.srcObject; if (old) old.getTracks().forEach(t => t.stop()); camFace = camFace === 'environment' ? 'user' : 'environment'; const ns = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: camFace}, width: {ideal: 1280}, height: {ideal: 720}}}); cam.srcObject = ns; toast(camFace === 'user' ? 'Selfie camera on' : 'Room camera on'); } catch (e) { toast('Camera flip nahi hua'); } },
   wx: e => { wx.element.hidden = !wx.element.hidden; e.textContent = wx.element.hidden ? 'Show weather' : 'Hide weather'; },
   load: () => { const v = $('#url').value.trim(); const id = parseId(v); if (id){ loadYT(id); } else if (v){ loadYTSearch(v); toast('Search kar rahi hoon: ' + v); } else return toast('YouTube link ya naam likhein'); toggleMenu(false); toast('Loaded. Pinch Play, phir video ke unmute button par ek baar tap for sound'); },
   draw: () => { setMode('draw'); toast('Pinch and move to draw. Hand closer = nearer'); },
@@ -1114,7 +948,7 @@ const acts = {
   exitMode: () => setMode('ui'),
   newsHere: () => { if (!q(news, '.newsList').innerHTML) loadNews(news.userData.feed || 0); front(news); },
   newsFeed: e => { document.querySelectorAll('[data-act="newsFeed"]').forEach(b => b.classList.toggle('sel', b === e)); loadNews(+e.dataset.i); },
-  newsOpen: e => { const w = window.open(e.dataset.u, '_blank'); if (!w) openWeb(e.dataset.u); },
+  newsOpen: e => openWeb(e.dataset.u),
   newsClose: () => { news.element.hidden = true; },
   namazHere: () => { if (!namazData) loadNamaz(); front(namaz); },
   namazClose: () => { namaz.element.hidden = true; },
@@ -1144,14 +978,10 @@ const acts = {
   bClear: () => boardStrokes.length = 0,
   elSave: () => { const v = $('#elKey').value.trim(); try { localStorage.setItem('oriska-eleven-key', v); } catch {} toast(v ? 'ElevenLabs awaz on' : 'Default awaz pe wapas'); }
 };
-let AC = null, lastRunEl = null, lastRunT = 0, swLast = null, swCd = 0, zoom2Pz = 0, bothPz = false, bothPt = 0, radCd = 0, zMin = 1e9, zMax = 0, scrollDrag = null, gestPause = false, pauseT = 0, fistHold = 0, fistCd = 0, noHandT = 0, noHandHint = false, camFace = 'environment', h2WasPinch = false, clapPrev = 0, clapCd = 0, radHand = null; const handPos = {};
-function clickSfx(){ try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(); o.type = 'sine'; o.frequency.value = 1180; g.gain.setValueAtTime(.0001, AC.currentTime); g.gain.exponentialRampToValueAtTime(.06, AC.currentTime + .01); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + .12); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + .13); } catch (e) {} }
-function scrollUnder(x, y, root){ let el = document.elementFromPoint(x, y); while (el){ if (root && !root.contains(el)) return null; const cs = getComputedStyle(el); if (el.scrollHeight > el.clientHeight + 4 && /(auto|scroll)/.test(cs.overflowY)) return el; el = el.parentElement; } return null; }
 function run(b){
   b.classList.add('flash'); setTimeout(() => b.classList.remove('flash'), 180);
   const inRing = !!b.closest('#ring');
-  clickSfx();
-  const f = acts[b.dataset.act]; if (f) f(b); else if (!b.dataset.act){ try { b.click(); } catch (e) {} }
+  const f = acts[b.dataset.act]; f && f(b);
   if (inRing) hideRing();
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b) run(b); });
@@ -1238,26 +1068,10 @@ const cur = {x: 0, y: 0, on: false};
 let pinching = false, hoverEl = null, pend = null;
 let palmT = 0, palmPos = null, palmLock = false, fistT = 0;
 let dwellEl = null, dwellT = 0, dwellDone = null;
-const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : hoverEl && hoverEl.classList.contains('hri') ? .8 : .55;
-let dockRects = [], dockRectT = 0;
-function snapApp(x, y){
-  if (!ringOn) return null;
-  const now = performance.now();
-  if (now - dockRectT > 300){
-    dockRectT = now;
-    dockRects = [...ringEl.querySelectorAll('.app')].map(el => {
-      const r = el.getBoundingClientRect(); return {el, cx: r.left + r.width / 2, cy: r.top + r.height / 2, rad: r.width / 2};
-    });
-  }
-  let best = null, bd = 1e9;
-  for (const d of dockRects){ const dd = Math.hypot(d.cx - x, d.cy - y) - d.rad; if (dd < bd){ bd = dd; best = d.el; } }
-  return bd < 30 ? best : null;
-}
+const dwellNeed = () => hoverEl && hoverEl.classList.contains('key') ? .38 : hoverEl && hoverEl.classList.contains('app') ? .4 : .55;
 function pick(x, y){
   const el = document.elementFromPoint(x, y), b = el ? el.closest('[data-act]') : null;
   if (b && mode !== 'ui' && !b.closest('#hud')) return null;   // drawing/game: screens ignore your hand
-  if (mode !== 'ui') return null;
-  if (!b){ const sn = snapApp(x, y); if (sn) return sn; const c = el && el.closest('.hri,.hx,.tb,[data-k]'); if (c) return c; }
   return b;
 }
 function setHover(el){ if (el === hoverEl) return; hoverEl && hoverEl.classList.remove('hover'); hoverEl = el; el && el.classList.add('hover'); }
@@ -1270,10 +1084,10 @@ function focusToggle(o){
     o.userData.dist = Math.min(o.userData.dist, 1050); front(o); toast('In front. Draw on it, or double-pinch again to send it back');
   }
 }
-function pinchStart(size, pside){
+function pinchStart(size){
   pinching = true;
   const t = hoverEl || pick(cur.x, cur.y);        // sticky: use what you were aiming at before fingers closed
-  if (t && !(pside && radState[pside])){ const n = performance.now(); if (!(lastRunEl === t && n - lastRunT < 400)){ lastRunEl = t; lastRunT = n; run(t); } return; }
+  if (t){ run(t); return; }
   if (mode === 'draw'){
     const p = panelAt(cur.x, cur.y), loc = p && onPanel(p, cur.x, cur.y);
     stroke = loc ? {c: penColor, panel: p, pts: [loc]} : {c: penColor, pts: [penPoint(cur.x, cur.y, size)]};
@@ -1285,11 +1099,9 @@ function pinchStart(size, pside){
   const p = panelAt(cur.x, cur.y), now = performance.now();
   if (p && lastPinch.o === p && now - lastPinch.t < 450){ clearTimeout(playTimer); lastPinch = {o: null, t: 0}; focusToggle(p); return; }
   if (p){ pend = {o: p, x: cur.x, y: cur.y, t: now, video: p === vid}; lastPinch = {o: p, t: now}; }
-  else if (pside){ openRadialFor(pside, cur.x, cur.y); radHand = pside; }
 }
 function pinchEnd(){
-  pinching = false; scrollDrag = null; swLast = null;
-  if (radHand){ if (radState[radHand]) radialRelease(radHand); radHand = null; }
+  pinching = false;
   if (pend && !drag && pend.video && performance.now() - pend.t < 350) playTimer = setTimeout(() => acts.play(), 380);
   pend = null; stroke = null; endDrag();
 }
@@ -1300,12 +1112,10 @@ function drawHand(P, size){
   hx.beginPath(); PALM.forEach((i, k) => k ? hx.lineTo(...P[i]) : hx.moveTo(...P[i])); hx.closePath();
   hx.fillStyle = 'rgba(210,220,255,.18)'; hx.fill();
   hx.lineCap = hx.lineJoin = 'round';
-  hx.save(); hx.shadowColor = 'rgba(255,255,255,.85)'; hx.shadowBlur = 10;
-  hx.strokeStyle = 'rgba(255,255,255,.4)'; hx.lineWidth = size * .24;
+  hx.strokeStyle = 'rgba(210,220,255,.3)'; hx.lineWidth = size * .2;
   hx.beginPath(); for (const [a, b] of BONES){ hx.moveTo(...P[a]); hx.lineTo(...P[b]); } hx.stroke();
-  hx.strokeStyle = 'rgba(255,255,255,.95)'; hx.lineWidth = 1.8; hx.stroke();
-  hx.fillStyle = '#fff'; for (const p of P){ hx.beginPath(); hx.arc(p[0], p[1], 2.7, 0, 7); hx.fill(); }
-  hx.restore();
+  hx.strokeStyle = 'rgba(255,255,255,.85)'; hx.lineWidth = 1.6; hx.stroke();
+  hx.fillStyle = '#fff'; for (const p of P){ hx.beginPath(); hx.arc(p[0], p[1], 2.6, 0, 7); hx.fill(); }
   if (P.side && P.side !== '?'){
     const x = P[0][0], y = P[0][1] + 26;
     hx.fillStyle = P.side === 'R' ? '#5ee0ff' : '#ff4f9a'; hx.beginPath(); hx.arc(x, y, 14, 0, 7); hx.fill();
@@ -1321,25 +1131,12 @@ function handle(dt){
   });
   hands.sort((a, b) => (b.side === handCfg.pointer) - (a.side === handCfg.pointer));
   sides = hands.map(h => h.side).sort().join('+');
-  hands.forEach(h => { handPos[h.side] = [(h[4][0] + h[8][0]) / 2, (h[4][1] + h[8][1]) / 2]; });
-  if (gestPause){
-    const fq = h => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(h[0], h[t]) < dist(h[0], h[p]));
-    if (hands.some(fq)){ pauseT += dt; if (pauseT > 1){ gestPause = false; pauseT = 0; toast('Gestures wapas on'); } } else pauseT = 0;
-    if (pinching) pinchEnd(); cur.on = false; setHover(null);
-    for (const o of panels) o.element.classList.remove('aim');
-    if (holoEl) holoEl.classList.remove('aim', 'held');
-    return [];
-  }
   if (!hands.length){
-    zoom2Pz = 0; bothPz = false; scrollDrag = null; swLast = null;
     if (pinching) pinchEnd(); cur.on = false; palmT = 0; palmLock = false; dwellT = 0; setHover(null); sides = '';
-    radialRelease('L', true); radialRelease('R', true);
-    if (hl && cam.readyState >= 2){ if (!noHandT) noHandT = performance.now(); else if (!noHandHint && performance.now() - noHandT > 6000){ noHandHint = true; toast('Haath camera ke samne, thora door, roshni achi rakhein'); } }
     if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
     for (const o of panels) o.element.classList.remove('aim');
     return [];
   }
-  noHandT = 0; noHandHint = false;
   if (showSkel) hands.forEach(P => drawHand(P, dist(P[0], P[9])));
   const P = hands[0], size = dist(P[0], P[9]) || 1, pd = dist(P[4], P[8]) / size;
   const ext = (t, p) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12;
@@ -1351,20 +1148,9 @@ function handle(dt){
   const k = pinching ? .4 : .55; cur.x += (tx - cur.x) * k; cur.y += (ty - cur.y) * k;
 
   // pinch (looser than v1 so it catches easier)
-  if (!pinching && pd < .33) pinchStart(size, P.side);
+  if (!pinching && pd < .33) pinchStart(size);
   else if (pinching && pd > .5) pinchEnd();
-  // holo tab pinch-zoom (thumb+index spread/shrink scales the hologram panel)
-  if (!holoEl.hidden && pinching && P){
-    const hd = dist(P[4], P[8]);
-    if (holoPz && holoPz > 10){ holoScale = Math.min(2, Math.max(.55, holoScale * hd / holoPz)); holoEl.style.transform = 'translate(-50%,-50%) scale(' + holoScale.toFixed(3) + ')'; }
-    holoPz = hd;
-  } else if (!pinching) holoPz = 0;
-  if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)){
-    const sc = scrollUnder(pend.x, pend.y, pend.o.element);
-    if (sc){ scrollDrag = { el: sc, y: cur.y }; pend = null; }
-    else startDrag('panel', pend.o, pend.x, pend.y);
-  }
-  if (scrollDrag && pinching){ scrollDrag.el.scrollTop -= (cur.y - scrollDrag.y); scrollDrag.y = cur.y; }
+  if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)) startDrag('panel', pend.o, pend.x, pend.y);
   if (pinching && stroke){
     const np = stroke.panel ? onPanel(stroke.panel, cur.x, cur.y) : penPoint(cur.x, cur.y, size);
     if (np){
@@ -1378,91 +1164,49 @@ function handle(dt){
     else drag.span0 = 0;
     dragTo(cur.x, cur.y);
   }
-  // dono haath: pinch door/qareeb = zoom; pinch + foran chhorna = radial menu
-  const H2b = hands[1];
-  const h2p = H2b ? dist(H2b[4], H2b[8]) / (dist(H2b[0], H2b[9]) || 1) < .33 : false;
-  if (h2p && !h2WasPinch && H2b && holoEl.hidden && !drag){ const m2 = [(H2b[4][0] + H2b[8][0]) / 2, (H2b[4][1] + H2b[8][1]) / 2]; if (!radState[H2b.side]) openRadialFor(H2b.side, m2[0], m2[1]); }
-  if (!h2p && h2WasPinch && H2b && radState[H2b.side]) radialRelease(H2b.side);
-  h2WasPinch = !!h2p;
-  if (H2b && pinching && h2p && !holoEl.hidden){
-    if (!bothPz){ bothPz = true; bothPt = performance.now(); zMin = 1e9; zMax = 0; }
-    const d2 = Math.hypot(P[0][0] - H2b[0][0], P[0][1] - H2b[0][1]);
-    zMin = Math.min(zMin, d2); zMax = Math.max(zMax, d2);
-    if (zoom2Pz > 40 && !holoEl.hidden){ holoScale = Math.min(2, Math.max(.55, holoScale * d2 / zoom2Pz)); holoEl.style.transform = 'translate(-50%,-50%) scale(' + holoScale.toFixed(3) + ')'; }
-    zoom2Pz = d2;
-  } else if (bothPz && !pinching){
-    bothPz = false; zoom2Pz = 0;
-  } else if (!pinching) zoom2Pz = 0;
   if (!pinching) setHover(pick(cur.x, cur.y));
   const over = !pinching && mode === 'ui' && !hoverEl && panelAt(cur.x, cur.y);
   for (const o of panels) o.element.classList.toggle('aim', o === over || (drag && drag.o === o));
-  if (!holoEl.hidden){
-    const hr = holoEl.getBoundingClientRect();
-    const inside = cur.x >= hr.left && cur.x <= hr.right && cur.y >= hr.top && cur.y <= hr.bottom;
-    holoEl.classList.toggle('aim', !pinching && !hoverEl && inside);
-    holoEl.classList.toggle('held', !!(drag && drag.o && drag.o.element === holoEl));
-  } else { holoEl.classList.remove('aim', 'held'); }
-  // khula haath left/right = tab badlo
-  if (!pinching){
-    const tNow = performance.now();
-    if (swLast && tNow - swLast.t < 130){
-      const dx = cur.x - swLast.x, dy = Math.abs(cur.y - swLast.y);
-      if (Math.abs(dx) > 150 && dy < 80 && !hoverEl && !over && tNow > swCd){ if (pgOn) pageNext(dx > 0 ? -1 : 1); else showPages(); swCd = tNow + 900; flashHud(); }
-    }
-    swLast = { x: cur.x, y: cur.y, t: tNow };
-  }
 
   // point-and-hold to click
-  const idxExt = ext(8, 6) && !pinching;
-  const dwellOK = pointing || (idxExt && hoverEl && hoverEl.closest('#ring'));
-  if (dwellOK && hoverEl && hoverEl !== dwellDone){
+  if (pointing && !pinching && hoverEl && hoverEl !== dwellDone){
     if (hoverEl === dwellEl) dwellT += dt; else { dwellEl = hoverEl; dwellT = 0; }
     if (dwellT > dwellNeed()){ run(hoverEl); dwellDone = hoverEl; dwellT = 0; }
   } else { dwellT = 0; if (hoverEl !== dwellDone) dwellDone = null; if (!hoverEl) dwellDone = null; }
 
   // fist (all four fingers curled) closes the app ring and the settings menu
   const isFist = Q => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(Q[0], Q[t]) < dist(Q[0], Q[p]) * 1.0);
-  if (hands.some(isFist)){
-    fistT += dt; fistHold += dt;
-    if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; }
-    else if (fistHold > 1 && performance.now() > fistCd){ fistCd = performance.now() + 1600; gestPause = !gestPause; toast(gestPause ? 'Gestures pause. Dobara mutthi 1 second = resume' : 'Gestures wapas on'); }
-  } else { fistT = 0; fistHold = 0; }
+  if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
   // open palm (either hand) held still -> app ring around that hand
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
-  try { window.__oriskaMode = mode; window.__oriskaHands = hands.length; window.__oriskaPalm = palmPos ? { x: palmPos[0], y: palmPos[1], t: palmT } : null; } catch (e) {}
-  if (hands.length === 2 && !pinching && isOpen(hands[0]) && isOpen(hands[1])){
-    const dNow = Math.hypot(hands[0][0][0] - hands[1][0][0], hands[0][0][1] - hands[1][0][1]);
-    if (clapPrev > 0 && clapPrev - dNow > 80 && dNow < 340 && performance.now() > clapCd){
-      clapFx((hands[0][0][0] + hands[1][0][0]) / 2, (hands[0][0][1] + hands[1][0][1]) / 2);
-      try { window.ORISKA.closeAll(); } catch (e) {}
-      hidePages(); clapCd = performance.now() + 1600; toast('Taali: sab panels band');
-    }
-    clapPrev = dNow;
-  } else if (pinching) clapPrev = 0;
   const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !pinching ? P : null);
   if (PH){
     const psz = dist(PH[0], PH[9]) || 1;
     if (palmPos && dist(palmPos, PH[9]) < psz * .35) palmT += dt; else { palmT = 0; palmPos = PH[9]; }
+    if (!ringOn && palmT > .45) showRing(PH[9][0], PH[9][1] - psz * .3);
     if (ringOn){ ringAt(PH[9][0], PH[9][1] - psz * .3); ringKeep = 2.5; }
   } else {
     palmT = 0; palmPos = null;
-    if (ringOn){ if (hands.length) ringKeep = 4; else { ringKeep -= dt; if (ringKeep <= 0) hideRing(); } }
+    if (ringOn){ ringKeep -= dt; if (ringKeep <= 0) hideRing(); }
   }
 
   // ray + cursor
   const hot = !!hoverEl || pinching || !!over;
   const g = hx.createLinearGradient(P[0][0], P[0][1], cur.x, cur.y);
-  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, pinching ? 'rgba(57,255,136,.95)' : hot ? 'rgba(94,224,255,.95)' : 'rgba(255,255,255,.8)');
+  g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, hot ? 'rgba(94,224,255,.95)' : 'rgba(255,255,255,.8)');
   if (!pointing){ hx.strokeStyle = g; hx.lineWidth = 3; hx.beginPath(); hx.moveTo(...P[0]); hx.lineTo(cur.x, cur.y); hx.stroke(); }
   hx.beginPath(); hx.arc(cur.x, cur.y, pinching ? 9 : pointing ? 11 : 15, 0, 7);
-  hx.lineWidth = 3; hx.strokeStyle = mode === 'draw' ? penColor : pinching ? '#39ff88' : '#5ee0ff'; hx.stroke();
-  if (pinching){ hx.fillStyle = mode === 'draw' ? penColor : '#39ff88'; hx.fill(); }
+  hx.lineWidth = 3; hx.strokeStyle = mode === 'draw' ? penColor : hot ? '#5ee0ff' : '#fff'; hx.stroke();
+  if (pinching){ hx.fillStyle = mode === 'draw' ? penColor : '#5ee0ff'; hx.fill(); }
   if (dwellT > .03){
     hx.beginPath(); hx.arc(cur.x, cur.y, 22, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, dwellT / dwellNeed()));
     hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 5; hx.stroke();
   }
-
+  if (palmT > .05 && !ringOn && palmPos){
+    hx.beginPath(); hx.arc(palmPos[0], palmPos[1], size * .7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * Math.min(1, palmT / .9));
+    hx.strokeStyle = '#5ee0ff'; hx.lineWidth = 6; hx.stroke();
+  }
   return hands.map(h => h[8]);   // fingertips, for the pop game
 }
 
@@ -1565,7 +1309,7 @@ function snapshot(){
 /* ---------- main loop ---------- */
 let prev = performance.now();
 function loop(now){
-  const raw = (now - prev) / 1000; const dt = Math.min(.1, raw); prev = now; window.__fps = raw > 0 ? 1 / raw : 60;
+  const dt = Math.min(.1, (now - prev) / 1000); prev = now;
   updCam(); track(now);
   const tips = handle(dt);
   if (touchTip) tips.push(touchTip);
@@ -1597,20 +1341,13 @@ $('#go').addEventListener('click', async () => {
   } catch { motionOK = false; }
   try {
     st('Opening camera…');
-    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'environment'}, width: {ideal: 1280}, height: {ideal: 720}}});
+    const s = await navigator.mediaDevices.getUserMedia({audio: false, video: {facingMode: {ideal: 'user'}, width: {ideal: 1280}, height: {ideal: 720}}});
     cam.srcObject = s; await cam.play();
   } catch {
     st('Camera blocked. Chrome me kholein aur camera allow karein.'); $('#go').disabled = false; return;
   }
   st('Loading hand tracking (about 8 MB)…');
-  let handsOK = false;
-  try { await loadHands(st); handsOK = true; } catch (e) {}
-  if (!handsOK){
-    st('Hand tracking load nahi hua, dobara koshish…');
-    await new Promise(r => setTimeout(r, 3000));
-    try { await loadHands(st); handsOK = true; } catch (e) {}
-  }
-  if (!handsOK) toast('Hand tracking load nahi hua (internet check karein). Finger taps phir bhi chalenge');
+  try { await loadHands(st); } catch { toast('Hand tracking failed to load. Finger taps still work'); }
   $('#start').remove();
   loadYT('aqz-KE-bpKQ'); loadWeather(); setInterval(loadWeather, 15 * 60 * 1000);
   layout(); requestAnimationFrame(loop);
@@ -1627,396 +1364,8 @@ window.ORISKA = {
   searchWeb: u => openWeb(u),
   nextPrayer: () => { tickNamaz(); return namazNext ? namazNext.name : null; }
 };
-
-/* ---------- Jarvis holographic tabs ---------- */
-const HOLOS = [
- ['News','📰','newsHere'],['Namaz','🕌','namazHere'],['Cricket','🏏','cricketHere'],['Quran','📖','quranHere'],
- ['Weather','☀️','wxHere'],['Notes','⏰','notesHere'],['Gallery','🖼️','galHere'],['Air piano','🎹','piano'],
- ['Fruit slice','🍉','fruit'],['Whiteboard','✏️','board']
-];
-HOLOS.push(['YouTube','\u25B6\uFE0F','vidHere'], ['System','\uD83D\uDDA5\uFE0F','infoHere'], ['Clock','\uD83D\uDD50','clockHere']);
-const holoEl = $('#holo'), tabbarEl = $('#tabbar');
-let tabs = [], tabActive = -1, holoT = 0, holoPz = 0, holoScale = 1;
-function holoSet(h){
-  holoEl.querySelector('.hIc').textContent = h[1];
-  holoEl.querySelector('.hName').textContent = h[0];
-  holoEl.querySelector('.hIdx').textContent = 'TAB ' + (tabActive + 1) + '/' + tabs.length;
-  const hTe = holoEl.querySelector('.hT'); if (hTe) hTe.textContent = (h[0] || 'PANEL').toUpperCase() + ' PANEL';
-}
-function renderTabs(){
-  if (!tabs.length){ tabbarEl.hidden = true; return; }
-  tabbarEl.hidden = false;
-  tabbarEl.innerHTML = tabs.map((t, i) =>
-    '<button class="tb' + (i === tabActive ? ' on' : '') + '" data-i="' + i + '"><span class="tbi">' + HOLOS[t.h][1] + '</span><span class="tbt">' + HOLOS[t.h][0] + '</span><span class="tbx" data-x="' + i + '">×</span></button>'
-  ).join('') + '<button class="tb new" data-new="1">＋</button>';
-  const on = tabbarEl.querySelector('.tb.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-  if (window.__updateHoloRow) window.__updateHoloRow();
-}
-function showTab(i){
-  if (i < 0 || i >= tabs.length) return;
-  tabActive = i;
-  holoSet(HOLOS[tabs[i].h]);
-  holoScale = 1; holoPz = 0; holoEl.style.transform = '';
-  holoEl.style.left = '50%'; holoEl.style.top = '44%';
-  holoEl.hidden = false;
-  holoEl.style.animation = 'none'; void holoEl.offsetWidth;
-  holoEl.style.animation = 'tabIn .45s cubic-bezier(.2,.9,.3,1.25) both, hFlick 2.8s .5s steps(1) infinite';
-  renderTabs();
-  const lo = holoEl.querySelector('.hLoad'); if (lo){ lo.hidden = false; setTimeout(() => { lo.hidden = true; }, 650); }
-  clearTimeout(holoT);
-  if (navigator.vibrate){ try { navigator.vibrate(12); } catch (e) {} }
-}
-holoEl.addEventListener('animationend', e => { if (e.animationName === 'tabIn') holoEl.style.animation = 'hFlick 2.8s steps(1) infinite'; });
-function openTab(hIdx){
-  const ex = tabs.findIndex(t => t.h === hIdx);
-  if (ex >= 0){ showTab(ex); return; }
-  if (tabs.length >= 6) tabs.splice(0, 1);
-  tabs.push({ h: hIdx });
-  showTab(tabs.length - 1);
-}
-function nextClosedHolo(){
-  const used = new Set(tabs.map(t => t.h));
-  for (let i = 0; i < HOLOS.length; i++) if (!used.has(i)) return i;
-  return (tabActive + 1) % HOLOS.length;
-}
-function tabNext(dir){
-  if (!tabs.length){ openTab(0); return; }
-  const n = tabActive + dir;
-  if (n < 0){ showTab(tabs.length - 1); return; }
-  if (n >= tabs.length){ openTab(nextClosedHolo()); return; }
-  showTab(n);
-}
-function holoHide(){
-  if (holoEl.hidden) return;
-  holoEl.style.animation = 'tabOut .3s ease both';
-  setTimeout(() => { holoEl.hidden = true; holoEl.style.animation = ''; }, 290);
-}
-function closeTab(i){
-  tabs.splice(i, 1);
-  if (!tabs.length){ tabActive = -1; holoHide(); tabbarEl.hidden = true; return; }
-  showTab(Math.min(i, tabs.length - 1));
-}
-function flashHud(){ if (window.__oriskaHudFlash) window.__oriskaHudFlash(); }
-function holoCapture(){
-  flashHud();
-  if (navigator.vibrate){ try { navigator.vibrate([30, 40, 30]); } catch (e) {} }
-  toast('📸 Hologram captured! Save karne ke liye picture dabaye rakhein');
-  try { snapshot(); } catch (e) {}
-}
-holoEl.addEventListener('click', e => {
-  const xb = e.target.closest('.hx');
-  if (xb){ e.stopPropagation(); if (tabActive >= 0) closeTab(tabActive); return; }
-  if (Date.now() - (window.__holoLastDrag || 0) < 400) return;
-  if (tabActive < 0) return;
-  const a = HOLOS[tabs[tabActive].h][2];
-  holoEl.hidden = true;
-  try { acts[a](); } catch (err) {}
-});
-tabbarEl.addEventListener('click', e => {
-  const x = e.target.closest('.tbx');
-  if (x){ e.stopPropagation(); closeTab(+x.dataset.x); return; }
-  const n = e.target.closest('.tb.new');
-  if (n){ openTab(nextClosedHolo()); return; }
-  const b = e.target.closest('.tb');
-  if (b && b.dataset.i != null) showTab(+b.dataset.i);
-});
-addEventListener('keydown', e => {
-  const tg = document.activeElement && document.activeElement.tagName || '';
-  if (/INPUT|TEXTAREA/.test(tg)) return;
-  if (e.key === 'ArrowRight') tabNext(1);
-  else if (e.key === 'ArrowLeft') tabNext(-1);
-  else if (e.key.toLowerCase() === 't' && mode === 'ui') openTab(nextClosedHolo());
-});
-window.ORISKA.newTab = () => openTab(nextClosedHolo());
-window.ORISKA.tabNext = tabNext;
-window.ORISKA.closeTab = () => { if (tabActive >= 0) closeTab(tabActive); };
-window.ORISKA.openHolo = openTab;
-if (new URLSearchParams(location.search).get('tabs')){ openTab(0); openTab(1); }
-if (new URLSearchParams(location.search).get('pages')){ setTimeout(() => { try { showPages(); } catch (e) {} }, 900); }
-/* ---------- Holo Desk: floating panels, drag, radial wheel, icon row, clock chip ---------- */
-const rowEl = document.getElementById('holorow');
-const radEl = document.getElementById('radial');
-const chipEl = document.getElementById('chip');
-function customApps(){ try { return JSON.parse(localStorage.getItem('oriska-apps') || '[]'); } catch (e) { return []; } }
-function renderHoloRow(){
-  if (!rowEl) return;
-  let html = '';
-  HOLOS.forEach((h, i) => { html += '<button class="hri" data-h="' + i + '" aria-label="' + h[0] + '">' + h[1] + '<span class="nm">' + h[0] + '</span></button>'; });
-  customApps().forEach((c, i) => { html += '<button class="hri" data-c="' + i + '" aria-label="' + c.name.replace(/"/g, '') + '">\uD83D\uDD17<span class="nm">' + c.name.replace(/</g, '') + '</span></button>'; });
-  html += '<button class="hri add" data-add="1" aria-label="Add app">\uD83E\uDDE9<span class="nm">Add app</span></button>';
-  html += '<button class="hri" data-rad="1" aria-label="Controls wheel">\u2699\uFE0F</button>';
-  html += '<button class="hri" data-new="1" aria-label="New tab">\uFF0B</button>';
-  rowEl.innerHTML = html;
-  rowEl.hidden = false;
-  markCenter();
-}
-function markCenter(){
-  if (!rowEl) return;
-  const r = rowEl.getBoundingClientRect(), cx = r.left + r.width / 2;
-  let best = null, bd = 1e9;
-  rowEl.querySelectorAll('.hri').forEach(b => {
-    const b2 = b.getBoundingClientRect(), d = Math.abs(b2.left + b2.width / 2 - cx);
-    if (d < bd){ bd = d; best = b; }
-  });
-  rowEl.querySelectorAll('.hri').forEach(b => b.classList.toggle('big', b === best));
-}
-let scT = 0;
-if (rowEl) rowEl.addEventListener('scroll', () => { clearTimeout(scT); scT = setTimeout(markCenter, 80); });
-addEventListener('resize', markCenter);
-setInterval(markCenter, 4000);
-renderHoloRow();
-if (rowEl) rowEl.addEventListener('click', e => {
-  const b = e.target.closest('.hri'); if (!b) return;
-  if (b.dataset.rad){ toggleRadial(); return; }
-  if (b.dataset.new){ openTab(nextClosedHolo()); return; }
-  if (b.dataset.add){ openAddApp(); return; }
-  if (b.dataset.c != null){ const ca = customApps()[+b.dataset.c]; if (ca) openSocial(ca.url, ca.name); return; }
-  openTab(+b.dataset.h);
-});
-const SOCIAL = [['Facebook','\uD83D\uDCD8','https://www.facebook.com'],['Instagram','\uD83D\uDCF8','https://www.instagram.com'],['TikTok','\uD83C\uDFA5','https://www.tiktok.com'],['Netflix','\uD83C\uDFAC','https://www.netflix.com'],['X','\u2716\uFE0F','https://x.com'],['Google','\uD83D\uDD0D','https://www.google.com']];
-function openSocial(u, name){ try { const w = window.open(u, '_blank', 'noopener'); if (!w){ toast('Popup block ho gaya. Browser settings me is site ke liye Allow popups on karein, phir dobara dabayein'); return; } toast(name + ' naye tab me khul gaya'); } catch (e) { toast('Naya tab nahi khula'); } }
-function renderSocialRow(){ const r2 = document.getElementById('holorow2'); if (!r2) return; r2.innerHTML = SOCIAL.map((x, i) => '<button class="hri" data-s="' + i + '" aria-label="' + x[0] + '">' + x[1] + '</button>').join(''); r2.hidden = false; }
-renderSocialRow();
-if (document.getElementById('holorow2')) document.getElementById('holorow2').addEventListener('click', e => { const b = e.target.closest('.hri'); if (!b) return; const x = SOCIAL[+b.dataset.s]; if (x) openSocial(x[2], x[0]); });
-function openAddApp(){ const a = document.getElementById('addapp'); if (a){ a.hidden = false; toggleMenu(false); } }
-if (document.getElementById('addapp')){
-  document.getElementById('aaCancel').onclick = () => { document.getElementById('addapp').hidden = true; };
-  document.getElementById('aaSave').onclick = () => {
-    const n = document.getElementById('aaName').value.trim(), u = document.getElementById('aaUrl').value.trim();
-    if (!n || !/^https?:\/\//i.test(u)){ toast('Naam aur poora link (https:// se shuru) likhein'); return; }
-    const list = customApps(); list.push({ name: n, url: u });
-    try { localStorage.setItem('oriska-apps', JSON.stringify(list.slice(-8))); } catch (e) {}
-    document.getElementById('aaName').value = ''; document.getElementById('aaUrl').value = '';
-    document.getElementById('addapp').hidden = true;
-    renderHoloRow(); markCenter(); toast(n + ' dock me add ho gaya');
-  };
-}
-window.__updateHoloRow = function(){
-  if (!rowEl) return;
-  rowEl.querySelectorAll('.hri[data-h]').forEach(b => {
-    let on = false;
-    tabs.forEach((t, ti) => { if (t.h === +b.dataset.h && ti === tabActive) on = true; });
-    b.classList.toggle('on', on);
-  });
-};
-const RITEMS = [[0, '\uD83D\uDCF0', 'News'], [1, '\uD83D\uDD4C', 'Namaz'], [2, '\uD83C\uDCF4', 'Cricket'], [3, '\uD83D\uDCD6', 'Quran'], [4, '\uD83C\uDF24', 'Weather'], [6, '\uD83D\uDDBC', 'Gallery'], ['snap', '\uD83D\uDCF8', 'Photo'], ['power', '\u23FB', 'Sab band']];
-function buildRadial(){
-  if (!radEl || radEl.dataset.built) return;
-  radEl.dataset.built = '1';
-  const n = RITEMS.length, R = 40;
-  RITEMS.forEach((it, i) => {
-    const ang = -Math.PI / 2 + i * 2 * Math.PI / n;
-    const b = document.createElement('button');
-    b.className = 'ro' + (it[0] === 'power' ? ' pow' : '');
-    b.textContent = it[1];
-    b.style.left = 'calc(50% + ' + (R * Math.cos(ang)).toFixed(1) + '%)';
-    b.style.top = 'calc(50% + ' + (R * Math.sin(ang)).toFixed(1) + '%)';
-    b.dataset.k = String(it[0]); b.dataset.n = it[2] || '';
-    radEl.appendChild(b);
-  });
-}
-buildRadial();
-function showRadial(){ if (radEl) radEl.classList.add('on'); }
-function hideRadial(){ if (radEl) radEl.classList.remove('on'); }
-function toggleRadial(){ if (radEl) (radEl.classList.contains('on') ? hideRadial() : showRadial()); }
-window.ORISKA.showRadial = toggleRadial;
-const radState = { L: null, R: null };
-const rad2 = radEl ? radEl.cloneNode(true) : null;
-if (rad2){ rad2.id = 'radial2'; rad2.classList.remove('on'); document.body.appendChild(rad2); }
-function radClick(e){
-  if (e.target.closest('.rc') && !e.target.closest('.ro')){ acts.menu && acts.menu(); return; }
-  const b = e.target.closest('.ro'); if (!b) return;
-  const k = b.dataset.k;
-  if (k === 'power'){ window.ORISKA.closeAll && ORISKA.closeAll(); hideRadial(); toast('Sab panels band'); return; }
-  if (k === 'snap'){ try { acts['snap'] && acts['snap'](); } catch (err) {} hideRadial(); return; }
-  openApp(+k); hideRadial();
-}
-if (radEl) radEl.addEventListener('click', radClick);
-if (rad2) rad2.addEventListener('click', radClick);
-function openRadialFor(side, x, y){
-  if (radState[side]) return;
-  const el = side === 'L' ? rad2 : radEl;
-  if (!el) return;
-  el.style.left = x + 'px'; el.style.top = y + 'px';
-  el.classList.add('on');
-  if (navigator.vibrate){ try { navigator.vibrate(10); } catch (e) {} }
-  radState[side] = { el: el, hover: null };
-}
-function hideRadialFor(side){
-  const st = radState[side]; if (!st) return;
-  st.el.classList.remove('on');
-  st.el.querySelectorAll('.ro').forEach(b => b.classList.remove('hot'));
-  const c = st.el.querySelector('.rc b'); if (c) c.textContent = 'CONTROLS';
-  radState[side] = null;
-}
-function radialRelease(side, silent){
-  const st = radState[side]; hideRadialFor(side);
-  if (silent || !st || st.hover == null) return;
-  const k = st.hover;
-  if (k === 'power'){ window.ORISKA.closeAll && ORISKA.closeAll(); toast('Sab panels band'); return; }
-  if (k === 'snap'){ try { acts['snap'] && acts['snap'](); } catch (err) {} return; }
-  const pos = handPos[side];
-  openApp(+k, pos ? pos[0] : null, pos ? pos[1] : null);
-}
-function radialTick(){
-  for (const side of ['L', 'R']){
-    const st = radState[side]; if (!st) continue;
-    const pos = handPos[side];
-    if (!pos){ hideRadialFor(side); continue; }
-    st.el.style.left = pos[0] + 'px'; st.el.style.top = pos[1] + 'px';
-    let best = null, bd = 1e9;
-    st.el.querySelectorAll('.ro').forEach(b => {
-      const r = b.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - pos[0], r.top + r.height / 2 - pos[1]);
-      if (d < 70 && d < bd){ bd = d; best = b; }
-    });
-    st.el.querySelectorAll('.ro').forEach(b => b.classList.toggle('hot', b === best));
-    st.hover = best ? best.dataset.k : null;
-    const c = st.el.querySelector('.rc b'); if (c) c.textContent = best ? (best.dataset.n || 'APP') : 'CONTROLS';
-  }
-}
-if (chipEl){
-  chipEl.hidden = false;
-  const tickChip = () => { const d = new Date(); const el = chipEl.querySelector('.ct'); if (el) el.textContent = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
-  tickChip(); setInterval(tickChip, 1000);
-}
-[[holoEl, true], [chipEl, false], [radEl, true]].forEach(pair => {
-  const el = pair[0]; if (!el) return;
-  const centered = pair[1];
-  let sx = 0, sy = 0, bl = 0, bt = 0, on = false, moved = false;
-  el.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) return;
-    const t = e.touches[0], rc = el.getBoundingClientRect();
-    on = true; moved = false; sx = t.clientX; sy = t.clientY;
-    bl = centered ? rc.left + rc.width / 2 : rc.left;
-    bt = centered ? rc.top + rc.height / 2 : rc.top;
-    el.classList.add('grab');
-  }, { passive: true });
-  el.addEventListener('touchmove', e => {
-    if (!on || e.touches.length !== 1) return;
-    const t = e.touches[0], dx = t.clientX - sx, dy = t.clientY - sy;
-    if (!moved && Math.abs(dx) + Math.abs(dy) < 12) return;
-    moved = true;
-    const rc = el.getBoundingClientRect();
-    let nl = bl + dx, nt = bt + dy;
-    if (centered){ nl = Math.min(Math.max(nl, 70), innerWidth - 70); nt = Math.min(Math.max(nt, 90), innerHeight - 90); }
-    else { nl = Math.min(Math.max(nl, 6), innerWidth - rc.width - 6); nt = Math.min(Math.max(nt, 56), innerHeight - rc.height - 6); }
-    el.style.left = nl + 'px'; el.style.top = nt + 'px';
-    el.__px = el.__lx != null ? el.__lx : nl; el.__py = el.__ly != null ? el.__ly : nt; el.__lx = nl; el.__ly = nt; el.__lt = Date.now();
-  }, { passive: true });
-  const dEnd = () => {
-    if (!on) return;
-    on = false;
-    el.classList.remove('grab');
-    if (moved){
-      window.__holoLastDrag = Date.now(); el.classList.add('drop'); setTimeout(() => el.classList.remove('drop'), 750);
-      if (el === holoEl && tabActive >= 0){
-        const dtp = Date.now() - (el.__lt || 0), vx = (el.__lx || 0) - (el.__px || 0), vy = (el.__ly || 0) - (el.__py || 0);
-        if (dtp > 0 && dtp < 130 && Math.hypot(vx, vy) / dtp > 1.1){ closeTab(tabActive); toast('Panel phenk kar band'); return; }
-        const rc2 = el.getBoundingClientRect();
-        if (rc2.right < 0 || rc2.left > innerWidth || rc2.bottom < 0 || rc2.top > innerHeight){ closeTab(tabActive); toast('Panel screen se bahar, band'); return; }
-      }
-    }
-  };
-  el.addEventListener('touchend', dEnd, { passive: true });
-  el.addEventListener('touchcancel', dEnd, { passive: true });
-});
-window.ORISKA.closeAll = function(){ while (tabs.length) closeTab(tabs.length - 1); hideRadial(); };
-function applyHoloScale(){ if (!holoEl.hidden) holoEl.style.transform = 'translate(-50%,-50%) scale(' + holoScale.toFixed(3) + ')'; }
-window.ORISKA.zoomIn = () => { holoScale = Math.min(2, holoScale * 1.25); applyHoloScale(); };
-window.ORISKA.zoomOut = () => { holoScale = Math.max(.55, holoScale / 1.25); applyHoloScale(); };
-window.ORISKA.customApps = customApps;
-function openApp(i, x, y){
-  try { hidePages(); } catch (e) {}
-  openTab(i);
-  try { const a = HOLOS[i] && HOLOS[i][2]; if (a && acts[a]) acts[a](); } catch (e) {}
-  if (x != null && holoEl && !holoEl.hidden){ holoEl.style.left = Math.min(Math.max(x, 110), innerWidth - 110) + 'px'; holoEl.style.top = Math.min(Math.max(y, 130), innerHeight - 150) + 'px'; }
-}
-window.ORISKA.openApp = openApp;
-const pagesEl = document.getElementById('pages'), pgTrack = document.getElementById('pgTrack'), pgDots = document.getElementById('pgDots'), pgName = document.getElementById('pgName');
-let pgOn = false, pgIdx = 0, pgHideT = 0;
-function pgItems(){
-  const a = [];
-  a.push(['▶️', 'YouTube', 'h', 10], ['📘', 'Facebook', 's', 'https://www.facebook.com'], ['📸', 'Instagram', 's', 'https://www.instagram.com'], ['🎥', 'TikTok', 's', 'https://www.tiktok.com'], ['🌐', 'Browser', 'n'], ['♫', 'Spotify', 's', 'https://open.spotify.com']);
-  a.push(['📰', 'News', 'h', 0], ['☀️', 'Weather', 'h', 4], ['🕐', 'Clock', 'h', 12], ['🕌', 'Namaz', 'h', 1], ['📖', 'Quran', 'h', 3], ['🏏', 'Cricket', 'h', 2]);
-  a.push(['⏰', 'Notes', 'h', 5], ['🖼️', 'Gallery', 'h', 6], ['🎹', 'Piano', 'h', 7], ['🍉', 'Fruit', 'h', 8], ['✏️', 'Whiteboard', 'h', 9], ['🖥️', 'System', 'h', 11], ['⏻', 'Exit', 'x'], ['🧩', 'Add app', 'a']);
-  customApps().forEach(c => a.push(['🔗', c.name, 's', c.url]));
-  return [a.slice(0, 6), a.slice(6, 12), a.slice(12)];
-}
-function renderPages(){
-  const pages = pgItems();
-  if (pgIdx >= pages.length) pgIdx = pages.length - 1;
-  pgTrack.innerHTML = pages.map(pg => '<div class="pg">' + pg.map(it => {
-    const ic = it[0], nm = String(it[1]).replace(/</g, ''), k = it[2], v = it[3];
-    const d = k === 'h' ? ' data-k="h" data-v="' + v + '"' : (k === 's' ? ' data-k="s" data-u="' + v + '"' : k === 'n' ? ' data-k="n"' : k === 'a' ? ' data-k="a"' : ' data-k="x"');
-    return '<button class="pgIt' + (k === 'x' ? ' exit' : '') + (k === 'a' ? ' add' : '') + '"' + d + '><span>' + ic + '</span><b>' + nm + '</b></button>';
-  }).join('') + '</div>').join('');
-  pgDots.innerHTML = pages.map((_, i) => '<i class="' + (i === pgIdx ? 'on' : '') + '"></i>').join('');
-  if (pgName) pgName.textContent = 'PAGE ' + (pgIdx + 1) + ' / ' + pages.length;
-  pgTrack.style.transform = 'translateX(-' + pgIdx * 100 + '%)';
-}
-function showPages(){ if (!pagesEl) return; pgOn = true; pgIdx = 0; renderPages(); pagesEl.hidden = false; pgKick(); }
-function hidePages(){ if (!pagesEl || !pgOn) return; pgOn = false; pagesEl.hidden = true; clearTimeout(pgHideT); }
-function pageNext(dir){ const n = pgItems().length; if (!pgOn){ showPages(); return; } pgIdx = (pgIdx + dir + n) % n; renderPages(); pgKick(); }
-function pgKick(){ clearTimeout(pgHideT); pgHideT = setTimeout(hidePages, 5000); }
-window.ORISKA.showPages = showPages; window.ORISKA.hidePages = hidePages; window.ORISKA.pgNext = pageNext;
-if (pagesEl){
-  pagesEl.addEventListener('pointerdown', pgKick);
-  pagesEl.addEventListener('click', e => {
-    const b = e.target.closest('.pgIt'); if (!b) return; pgKick();
-    const k = b.dataset.k, nm = b.querySelector('b') ? b.querySelector('b').textContent : 'app';
-    if (k === 'h'){ openApp(+b.dataset.v); }
-    else if (k === 's'){ openSocial(b.dataset.u, nm); hidePages(); }
-    else if (k === 'n'){ openTab(nextClosedHolo()); hidePages(); }
-    else if (k === 'a'){ hidePages(); openAddApp(); }
-    else if (k === 'x'){ try { window.ORISKA.closeAll(); } catch (err) {} hidePages(); toast('Sab band'); }
-  });
-  pgDots.addEventListener('click', e => { const i = Array.prototype.indexOf.call(pgDots.children, e.target); if (i >= 0){ pgIdx = i; renderPages(); pgKick(); } });
-  let px0 = 0, py0 = 0, pOn = false;
-  pagesEl.addEventListener('touchstart', e => { const t = e.touches[0]; px0 = t.clientX; py0 = t.clientY; pOn = true; pgKick(); }, { passive: true });
-  pagesEl.addEventListener('touchend', e => {
-    if (!pOn) return; pOn = false;
-    const t = e.changedTouches[0], dx = t.clientX - px0, dy = Math.abs(t.clientY - py0);
-    if (Math.abs(dx) > 60 && dy < 80) pageNext(dx < 0 ? 1 : -1);
-  }, { passive: true });
-}
-function clapFx(x, y){
-  const d = document.createElement('div'); d.className = 'clapFx'; d.style.left = x + 'px'; d.style.top = y + 'px';
-  document.body.appendChild(d); setTimeout(() => d.remove(), 900);
-}
-setInterval(() => { const c = document.querySelector('.clockp .cbar i'); if (!c) return; const d = new Date(); c.style.width = ((d.getHours() * 3600 + d.getMinutes() * 60 + d.getSeconds()) / 86400 * 100).toFixed(2) + '%'; }, 1000);
-function updMeters(){
-  const set = (id, pct, txt) => { const c = document.getElementById(id); if (!c) return; const p = Math.min(1, Math.max(0, pct)); c.style.strokeDashoffset = (213.6 * (1 - p)).toFixed(1); const v = document.getElementById(id + 'V'); if (v) v.textContent = txt; c.style.stroke = p < .25 ? '#ff5f6d' : p < .55 ? '#ffb35c' : '#5ee0ff'; };
-  set('mNet', navigator.onLine ? 1 : .05, navigator.onLine ? 'Online' : 'Off');
-  set('mFps', Math.min(1, (window.__fps || 60) / 60), Math.round(window.__fps || 60) + '');
-  if (navigator.getBattery) navigator.getBattery().then(b => set('mBat', b.level, Math.round(b.level * 100) + '%' + (b.charging ? ' ⚡' : ''))).catch(() => set('mBat', 0, 'N/A'));
-  else set('mBat', 0, 'N/A');
-  if (navigator.storage && navigator.storage.estimate) navigator.storage.estimate().then(e => set('mSto', e.quota ? 1 - e.usage / e.quota : 0, e.quota ? (e.usage / 1073741824).toFixed(1) + 'G' : 'N/A')).catch(() => set('mSto', 0, 'N/A'));
-  else set('mSto', 0, 'N/A');
-}
-setInterval(updMeters, 3000); setTimeout(updMeters, 1200);
-let swX0 = 0, swY0 = 0, swOn = false;
-document.addEventListener('touchstart', e => {
-  if (mode !== 'ui' || e.touches.length !== 1) return;
-  if (e.target && e.target.closest && e.target.closest('#holo,#chip,#radial,#holorow')) return;
-  const t = e.touches[0], ex = t.clientX;
-  if (ex < 30 || ex > innerWidth - 30){ swOn = true; swX0 = ex; swY0 = t.clientY; }
-}, {passive:true});
-document.addEventListener('touchmove', e => {
-  if (!swOn) return;
-  const t = e.touches[0], dx = t.clientX - swX0, dy = Math.abs(t.clientY - swY0);
-  if (dy > 60){ swOn = false; return; }
-  if (Math.abs(dx) > 70){
-    swOn = false;
-    const fromRight = swX0 > innerWidth / 2;
-    if (window.ORISKA.pgNext && window.ORISKA.showPages){
-      if (pgOn) window.ORISKA.pgNext(fromRight ? 1 : -1); else window.ORISKA.showPages();
-    }
-  }
-}, {passive:true});
-document.addEventListener('touchend', () => { swOn = false; }, {passive:true});
 }
 </script>
-
 <script>
 {
 const micBtn = document.createElement('button');
@@ -2027,7 +1376,6 @@ const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const A = () => window.ORISKA;
 function speak(text){
   try {
-    window.__oriskaSpeakingUntil = Date.now() + Math.min(9000, 600 + (text || '').length * 55);
     const a = A();
     if (a && a.elevenSpeak && a.elevenSpeak(text)) return;
     const u = new SpeechSynthesisUtterance(text);
@@ -2065,97 +1413,19 @@ if (!SR){
     } catch { listening = false; }
   });
 }
-const jvsBtn = document.createElement('button');
-jvsBtn.id = 'jvsBtn'; jvsBtn.textContent = '\uD83E\uDD16'; jvsBtn.setAttribute('aria-label', 'Jarvis always-on voice');
-jvsBtn.style.cssText = 'position:absolute;right:14px;bottom:max(178px,calc(env(safe-area-inset-bottom) + 166px));pointer-events:auto;background:rgba(18,20,28,.78);border:1px solid rgba(255,255,255,.16);color:#f4f7ff;border-radius:999px;min-height:60px;width:62px;font-size:22px';
-const jhud = document.getElementById('hud'); if (jhud) jhud.appendChild(jvsBtn);
-let jarvisOn = false, jrec = null, jErr = 0, jTimer = null;
-window.__oriskaJarvis = false;
-function speakJarvis(text){
-  try {
-    window.__oriskaSpeakingUntil = Date.now() + Math.min(9000, 600 + (text || '').length * 55);
-    if (A() && A().elevenSpeak && A().elevenSpeak(text)) return;
-    const u = new SpeechSynthesisUtterance(text);
-    const vs = speechSynthesis.getVoices() || [];
-    const soft = n => /daniel|george|guy|adam|brian|fred|alex|david/i.test(n);
-    let v = vs.find(x => /en/i.test(x.lang) && soft(x.name)) || vs.find(x => /en/i.test(x.lang));
-    if (v) u.voice = v;
-    u.pitch = .95; u.rate = .96; speechSynthesis.speak(u);
-  } catch {}
-}
-let capT = 0;
-function showCaption(txt, final){
-  const c = document.getElementById('caption'); if (!c) return;
-  c.hidden = false; c.textContent = txt;
-  clearTimeout(capT); capT = setTimeout(() => { c.hidden = true; }, final ? 2800 : 1200);
-}
-function rep(en, ur){ if (jarvisOn){ speakJarvis(en); } else { speak(ur); } }
-function jStart(){
-  try {
-    jrec = new SR(); jrec.lang = 'en-US'; jrec.interimResults = false; jrec.maxAlternatives = 3; jrec.continuous = true;
-    jrec.onresult = e => { for (let i = e.resultIndex; i < e.results.length; i++){ const st = e.results[i][0].transcript; showCaption(st, e.results[i].isFinal); if (handle(st)) break; } };
-    jrec.onend = () => { if (jarvisOn){ clearTimeout(jTimer); jTimer = setTimeout(jStart, jErr > 1 ? 3000 : 500); } };
-    jrec.onerror = ev => { if (ev.error === 'not-allowed' || ev.error === 'service-not-allowed'){ stopJarvis(); if (A()) A().toast('Mic ki ijazat dein phir Jarvis on karein'); } else { jErr++; } };
-    jrec.start(); jErr = 0;
-  } catch { clearTimeout(jTimer); jTimer = setTimeout(jStart, 2500); }
-}
-function stopJarvis(){
-  jarvisOn = false; window.__oriskaJarvis = false;
-  clearTimeout(jTimer); jTimer = null;
-  try { if (jrec){ jrec.onend = null; jrec.stop(); } } catch {}
-  jrec = null; jvsBtn.textContent = '\uD83E\uDD16'; jvsBtn.style.borderColor = '';
-  if (A()) A().toast('Jarvis mode off');
-}
-function startJarvis(){
-  if (!SR){ if (A()) A().toast('Is browser me voice nahi chalti'); return; }
-  jarvisOn = true; window.__oriskaJarvis = true;
-  jvsBtn.style.borderColor = '#5ee0ff';
-  speakJarvis('All systems online, sir.');
-  jStart();
-}
-jvsBtn.addEventListener('click', () => { jarvisOn ? stopJarvis() : startJarvis(); });
 function norm(s){ return (s || '').toLowerCase().replace(/[.,!?\u061F]/g, ' ').replace(/\s+/g, ' ').trim(); }
 function handle(said){
   const t = norm(said); if (!t || !A()) return false;
   const has = (...w) => w.some(x => t.includes(x));
-  if (jarvisOn && Date.now() < (window.__oriskaSpeakingUntil || 0)) return false;
-  if (/^(hey |ok |okay )?(jarvis|jervis|jarves|oriska|auriska|orisk|oriska ji|awiska)[\s,.!]*$/.test(t)){ if (jarvisOn){ speakJarvis('Yes, sir?'); } else { speak('Ji?'); } return true; }
-  if (jarvisOn){
-    if (has('stop listening','jarvis off','stop jarvis','go to sleep')){ stopJarvis(); speakJarvis('Standing down, sir.'); return true; }
-    if (has('who are you','what are you')){ speakJarvis('I am Jarvis, the ORISKA assistant. At your service, sir.'); return true; }
-    if (has("i'm home",'im home','i am home','welcome me')){ speakJarvis('Welcome home, sir. All systems online.'); return true; }
-    if (has('system status','diagnostic','systems report')){ A().front && A().front('info'); speakJarvis('System status on screen, sir.'); return true; }
-    if (has('zoom in','zoom in karo','bara karo','bada karo')){ A().zoomIn && A().zoomIn(); speakJarvis('Zooming in, sir.'); return true; }
-    if (has('zoom out','zoom out karo','chhota karo')){ A().zoomOut && A().zoomOut(); speakJarvis('Zooming out, sir.'); return true; }
-    if (has('panel band','close panel','panel close')){ A().closeTab && A().closeTab(); speakJarvis('Panel closed, sir.'); return true; }
-    if (has('new tab','next tab','switch tab','another tab')){ A().newTab && A().newTab(); speakJarvis('New tab open, sir.'); return true; }
-    if (has('previous tab','last tab','tab back')){ A().tabNext && A().tabNext(-1); speakJarvis('Previous tab, sir.'); return true; }
-    if (has('capture that','take a picture','screenshot')){ A().act && A().act('snap'); speakJarvis('Captured, sir.'); return true; }
-    if (has('print that','print it')){ A().act && A().act('snap'); speakJarvis('Printing now, sir.'); return true; }
-    const APPS = [[/news/, 0, 'News'], [/namaz|prayer/, 1, 'Namaz'], [/cricket|match/, 2, 'Cricket'], [/quran/, 3, 'Quran'], [/weather|mausam/, 4, 'Weather'], [/note/, 5, 'Notes'], [/gallery/, 6, 'Gallery'], [/piano/, 7, 'Piano'], [/fruit/, 8, 'Fruit Slice'], [/board/, 9, 'Whiteboard']];
-    const om = t.match(/open\s+(?:the\s+|a\s+|an\s+|my\s+)?([a-z ]+)/);
-    if (om){
-      const w = ' ' + om[1].trim() + ' ';
-      if (/youtube|video|song|music/.test(w)){ A().front('vid'); speakJarvis('Opening YouTube, sir.'); return true; }
-      if (/browser|google|website/.test(w)){ A().act && A().act('webHere'); speakJarvis('Browser open, sir.'); return true; }
-      if (/facebook|fb|instagram|insta|tiktok|netflix|twitter/.test(w)){ speakJarvis('Social apps dock ki upar wali row me hain, sir. Pinch ya tap karke naye tab me kholein.'); return true; }
-      for (let ai = 0; ai < APPS.length; ai++){ if (APPS[ai][0].test(w)){ A().openHolo && A().openHolo(APPS[ai][1]); speakJarvis('Opening ' + APPS[ai][2] + ', sir.'); return true; } }
-      const CU = A().customApps ? A().customApps() : [];
-      for (const ca of CU){ const ln = (ca.name || '').toLowerCase(); if (ln && (w.includes(' ' + ln + ' ') || w.trim() === ln)){ speakJarvis(ca.name + ' dock me hai, use pinch ya tap karke kholein, sir.'); return true; } }
-    }
-    if (has('show me','show news','show cricket')){ for (let ai = 0; ai < APPS.length; ai++){ if (APPS[ai][0].test(t)){ A().openHolo && A().openHolo(APPS[ai][1]); speakJarvis(APPS[ai][2] + ' on screen, sir.'); return true; } } }
-  }
   let m = t.match(/(?:play|gana|gaana|chala|laga)\w*\s+(.+)/) || t.match(/(.+)\s+(?:play karo|play|chala do|laga do)/);
   if (m && m[1] && !/news|namaz|cricket|weather|mausam|quran|game|piano|fruit|menu|youtube/.test(m[1])){
-    A().loadYTSearch(m[1]); A().front('vid'); rep('Playing ' + m[1] + ', sir.', m[1] + ' chala rahi hoon'); return true;
+    A().loadYTSearch(m[1]); A().front('vid'); speak(m[1] + ' chala rahi hoon'); return true;
   }
-  if (has('naya tab', 'new tab', 'tab kholo')){ A().newTab && A().newTab(); rep('New tab open, sir.', 'Naya tab khul gaya'); return true; }
-  if (has('tab band', 'close tab')){ A().closeTab && A().closeTab(); rep('Tab closed, sir.', 'Tab band kar diya'); return true; }
-  if (has('news', 'khabar', '\u062E\u0628\u0631')){ A().front('news'); rep('Opening news, sir.', 'News khol di'); return true; }
-  if (has('namaz', 'prayer', '\u0646\u0645\u0627\u0632')){ A().front('namaz'); const n = A().nextPrayer(); rep(n ? 'Next prayer is ' + n + ', sir.' : 'Prayer times open, sir.', n ? 'Agli namaz ' + n : 'Namaz ke waqt khol diye'); return true; }
-  if (has('cricket', 'score', '\u06A9\u0631\u06A9\u0679')){ A().front('cricket'); rep('Cricket scores on screen, sir.', 'Cricket scores khol diye'); return true; }
-  if (has('quran', 'ayat', 'aayat', '\u0642\u0631\u0622\u0646')){ A().front('quran'); rep('Quran open, sir.', 'Quran khol diya'); return true; }
-  if (has('weather', 'mausam', '\u0645\u0648\u0633\u0645')){ A().front('wx'); rep('Weather on screen, sir.', 'Mausam khol diya'); return true; }
+  if (has('news', 'khabar', '\u062E\u0628\u0631')){ A().front('news'); speak('News khol di'); return true; }
+  if (has('namaz', 'prayer', '\u0646\u0645\u0627\u0632')){ A().front('namaz'); const n = A().nextPrayer(); speak(n ? 'Agli namaz ' + n : 'Namaz ke waqt khol diye'); return true; }
+  if (has('cricket', 'score', '\u06A9\u0631\u06A9\u0679')){ A().front('cricket'); speak('Cricket scores khol diye'); return true; }
+  if (has('quran', 'ayat', 'aayat', '\u0642\u0631\u0622\u0646')){ A().front('quran'); speak('Quran khol diya'); return true; }
+  if (has('weather', 'mausam', '\u0645\u0648\u0633\u0645')){ A().front('wx'); speak('Mausam khol diya'); return true; }
   if (has('stock', 'market')){ A().front('stocks'); speak('Markets khol diye'); return true; }
   if (has('spotify')){ A().act('spotify'); speak('Spotify khol rahi hoon'); return true; }
   if (has('balloon', 'pop')){ A().act('game'); speak('Game shuru'); return true; }
@@ -2163,91 +1433,22 @@ function handle(said){
   if (has('fruit', 'slice')){ A().act('fruit'); speak('Fruit slice shuru'); return true; }
   if (has('whiteboard', 'board')){ A().act('board'); speak('Whiteboard tayyar'); return true; }
   if (has('draw', 'drawing')){ A().act('draw'); speak('Air draw on'); return true; }
-  if (has('youtube')){ A().front('vid'); rep('YouTube open, sir.', 'YouTube khol diya'); return true; }
+  if (has('youtube')){ A().front('vid'); speak('YouTube khol diya'); return true; }
   if (has('browser', 'google', 'website')){ A().act('webHere'); speak('Browser khol diya'); return true; }
   if (has('menu')){ A().act('menu'); speak('Menu khul gaya'); return true; }
-  if (has('controls','wheel','radial')){ A().showRadial && A().showRadial(); rep('Controls open, sir.', 'Controls khol diye'); return true; }
-  if (has('close everything','close all','sab band')){ A().closeAll && A().closeAll(); rep('All panels closed, sir.', 'Sab panels band kar diye'); return true; }
-  if (has('pages','apps dikhao','app pages')){ A().showPages && A().showPages(); rep('Pages khul gaye, swipe karke apps dekhein, sir.', 'Pages khul gaye'); return true; }
   if (has('recenter', 'samne')){ A().act('recenter'); speak('Sab samne le aayi'); return true; }
   if (has('space')){ A().act('worldT'); speak('Space on'); return true; }
   if (has('room')){ A().act('room'); speak('Room wapas'); return true; }
   if (has('photo', 'picture', 'snapshot')){ A().act('snap'); speak('Photo li'); return true; }
-  if (has('time', 'kitna baja', 'kitne baje')){ A().front('clock'); rep('It is ' + new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'}) + ', sir.', new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})); return true; }
+  if (has('time', 'kitna baja', 'kitne baje')){ A().front('clock'); speak(new Date().toLocaleTimeString([], {hour: '2-digit', minute: '2-digit'})); return true; }
   if (has('search', 'dhoondo', 'khojo')){
     const qs = t.replace(/search|dhoondo|khojo|karo|kar|do/g, '').trim();
-    if (qs){ A().searchWeb(qs); rep('Searching ' + qs + ', sir.', qs + ' search kar rahi hoon'); return true; }
+    if (qs){ A().searchWeb(qs); speak(qs + ' search kar rahi hoon'); return true; }
   }
-  if (has('close', 'band')){ A().act('close'); rep('Closed, sir.', 'Band kar diya'); return true; }
+  if (has('close', 'band')){ A().act('close'); speak('Band kar diya'); return true; }
   return false;
 }
 }
-</script>
-<canvas id="hudfx"></canvas>
-<script>
-(function(){
-  const cv = document.getElementById('hudfx'); if (!cv) return;
-  const cx = cv.getContext('2d');
-  const words = ['SYSTEMS ONLINE','NEURAL LINK STABLE','ORISKA CORE v2.7','SCAN ACTIVE','POWER 98%','ALL SYSTEMS NOMINAL','HAND TRACKING LIVE'];
-  let wI = 0, wT = 0, last = 0, flash = 0;
-  function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
-  fit(); addEventListener('resize', fit);
-  window.__oriskaHudFlash = function(){ flash = 1; };
-  function draw(ts){
-    requestAnimationFrame(draw);
-    if (document.hidden) return;
-    if (ts - last < 45) return;
-    last = ts;
-    cx.clearRect(0, 0, cv.width, cv.height);
-    if (window.__oriskaMode !== 'ui') return;
-    const W = cv.width, H = cv.height, m = 14;
-    const C = a => 'rgba(94,224,255,' + a + ')';
-    cx.lineWidth = 2; cx.strokeStyle = C(.5);
-    const L = Math.min(80, W * .11);
-    [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(function(c){
-      cx.beginPath(); cx.moveTo(c[0] + L * c[2], c[1]); cx.lineTo(c[0], c[1]); cx.lineTo(c[0], c[1] + L * c[3]); cx.stroke();
-    });
-    cx.fillStyle = C(.75); cx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace'; cx.textBaseline = 'top';
-    const d = new Date();
-    cx.fillText('ORISKA HUD  ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), m + 10, m + 10);
-    cx.textAlign = 'right';
-    cx.fillText((window.__oriskaHands || 0) + ' HANDS · LINK STABLE', W - m - 10, m + 10);
-    if (ts - wT > 5200){ wT = ts; wI = (wI + 1) % words.length; }
-    cx.fillText('▸ ' + words[wI], W - m - 10, m + 28);
-    cx.textAlign = 'left';
-    const sy = (ts / 22) % (H + 140) - 70;
-    const g = cx.createLinearGradient(0, sy - 60, 0, sy + 60);
-    g.addColorStop(0, 'rgba(94,224,255,0)'); g.addColorStop(.5, 'rgba(94,224,255,.07)'); g.addColorStop(1, 'rgba(94,224,255,0)');
-    cx.fillStyle = g; cx.fillRect(0, sy - 60, W, 120);
-    const p = window.__oriskaPalm;
-    if (p && p.t > .2){
-      const x = p.x, y = p.y, r = Math.min(W, H) * .075;
-      cx.strokeStyle = C(.7); cx.lineWidth = 1.5;
-      for (let i = 0; i < 3; i++){
-        const rr = r * (.55 + .55 * i) * (1 + .06 * Math.sin(ts / 300 + i));
-        cx.beginPath();
-        for (let a = 0; a <= 6; a++){ const an = a / 6 * 6.283 - 1.047; const px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; if (a) cx.lineTo(px, py); else cx.moveTo(px, py); }
-        cx.stroke();
-      }
-      for (let i = 0; i < 8; i++){
-        const an = i / 8 * 6.283 + ts / 2600;
-        const r2 = r * (1.7 + .55 * Math.sin(ts / 260 + i * 1.3));
-        cx.beginPath(); cx.moveTo(x + Math.cos(an) * r * 1.15, y + Math.sin(an) * r * 1.15); cx.lineTo(x + Math.cos(an) * r2, y + Math.sin(an) * r2); cx.stroke();
-        cx.fillStyle = C(.9); cx.beginPath(); cx.arc(x + Math.cos(an) * r2, y + Math.sin(an) * r2, 2, 0, 7); cx.fill();
-      }
-    }
-    if (window.__oriskaJarvis){
-      const jr = 6.5 + Math.sin(ts / 320) * 2.2;
-      cx.fillStyle = 'rgba(94,224,255,' + (.5 + .28 * Math.sin(ts / 320)).toFixed(2) + ')';
-      cx.beginPath(); cx.arc(W - m - 16, H - m - 18, jr, 0, 7); cx.fill();
-      cx.fillStyle = C(.85); cx.textAlign = 'right';
-      cx.fillText('JARVIS \u00B7 LISTENING', W - m - 34, H - m - 24);
-      cx.textAlign = 'left';
-    }
-    if (flash > 0){ cx.fillStyle = 'rgba(225,250,255,' + (flash * .9).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); flash -= .09; }
-  }
-  requestAnimationFrame(draw);
-})();
 </script>
 </body>
 </html>
