@@ -140,8 +140,24 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 #holo .hName{font-size:22px;font-weight:700;margin-top:6px;letter-spacing:.06em;text-shadow:0 0 18px rgba(94,224,255,.6)}
 #holo .hHint{font-size:12px;color:#9fe9ff;margin-top:8px;opacity:.85}
 #holo .hIdx{font-size:11px;color:#5ee0ff;opacity:.6;margin-top:10px;letter-spacing:.2em}
+/* ---------- Jarvis holographic tabs + HUD ---------- */
+#hudfx{position:fixed;left:0;top:0;width:100%;height:100%;z-index:40;pointer-events:none;mix-blend-mode:screen}
+#tabbar{position:fixed;z-index:61;top:8px;left:50%;transform:translateX(-50%);display:flex;gap:6px;max-width:94vw;overflow-x:auto;padding:4px 6px;border-radius:14px;background:rgba(6,14,22,.55);border:1px solid rgba(94,224,255,.35);backdrop-filter:blur(6px);scrollbar-width:none;pointer-events:auto}
+#tabbar::-webkit-scrollbar{display:none}
+#tabbar[hidden]{display:none}
+.tb{display:flex;align-items:center;gap:4px;min-height:32px;padding:0 8px;border-radius:10px;border:1px solid rgba(94,224,255,.3);background:rgba(10,30,44,.55);color:#dffaff;font-size:12px;white-space:nowrap;pointer-events:auto}
+.tb.on{border-color:rgba(94,224,255,.95);background:rgba(94,224,255,.16);box-shadow:0 0 12px rgba(94,224,255,.4)}
+.tb .tbi{font-size:14px}
+.tb .tbx{margin-left:2px;opacity:.65;font-size:14px;padding:0 2px}
+.tb.new{font-size:17px;min-width:32px;justify-content:center}
+#holo .hc{position:absolute;width:16px;height:16px;border:2px solid var(--acc);pointer-events:none;filter:drop-shadow(0 0 6px rgba(94,224,255,.8))}
+.hc1{left:-3px;top:-3px;border-right:0;border-bottom:0;border-radius:8px 0 0 0}
+.hc2{right:-3px;top:-3px;border-left:0;border-bottom:0;border-radius:0 8px 0 0}
+.hc3{left:-3px;bottom:-3px;border-right:0;border-top:0;border-radius:0 0 0 8px}
+.hc4{right:-3px;bottom:-3px;border-left:0;border-top:0;border-radius:0 0 8px 0}
+@keyframes tabIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.55) rotateX(16deg);filter:blur(8px)}60%{opacity:1;filter:blur(0)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 </style>
-<div id="holo" hidden><div class="hIc"></div><div class="hName"></div><div class="hHint">Tap kholne ke liye · agla hologram: edge se swipe</div><div class="hIdx"></div></div>
+<div id="tabbar" hidden></div><div id="holo" hidden><i class="hc hc1"></i><i class="hc hc2"></i><i class="hc hc3"></i><i class="hc hc4"></i><div class="hIc"></div><div class="hName"></div><div class="hHint">Tap = app kholo · Left/Right swipe = tab badlo · Right edge = naya tab</div><div class="hIdx"></div></div>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -151,6 +167,7 @@ button.sel{border-color:var(--acc);color:var(--acc)}
 <div id="world"></div>
 <canvas id="fx"></canvas>
 <canvas id="hands"></canvas>
+<canvas id="hudfx"></canvas>
 
 <div id="hud">
   <div id="chip"><i id="dot"></i><span id="chipT">Starting…</span></div>
@@ -1221,6 +1238,12 @@ function handle(dt){
   // pinch (looser than v1 so it catches easier)
   if (!pinching && pd < .33) pinchStart(size);
   else if (pinching && pd > .5) pinchEnd();
+  // holo tab pinch-zoom (thumb+index spread/shrink scales the hologram panel)
+  if (!holoEl.hidden && pinching && P){
+    const hd = dist(P[4], P[8]);
+    if (holoPz && holoPz > 10){ holoScale = Math.min(2, Math.max(.55, holoScale * hd / holoPz)); holoEl.style.transform = 'translate(-50%,-50%) scale(' + holoScale.toFixed(3) + ')'; }
+    holoPz = hd;
+  } else if (!pinching) holoPz = 0;
   if (pend && !drag && (dist([cur.x, cur.y], [pend.x, pend.y]) > 18 || performance.now() - pend.t > 250)) startDrag('panel', pend.o, pend.x, pend.y);
   if (pinching && stroke){
     const np = stroke.panel ? onPanel(stroke.panel, cur.x, cur.y) : penPoint(cur.x, cur.y, size);
@@ -1249,10 +1272,15 @@ function handle(dt){
 
   // fist (all four fingers curled) closes the app ring and the settings menu
   const isFist = Q => [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(Q[0], Q[t]) < dist(Q[0], Q[p]) * 1.0);
-  if (hands.some(isFist)){ fistT += dt; if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; } } else fistT = 0;
+  if (hands.some(isFist)){
+    fistT += dt;
+    if (fistT > .25 && (ringOn || !menu.hidden)){ hideRing(); toggleMenu(false); fistT = -1; }
+    else if (fistT > .8 && fistT !== -1 && holoEl && !holoEl.hidden){ fistT = -1; holoCapture(); }
+  } else fistT = 0;
   // open palm (either hand) held still -> app ring around that hand
   const isOpen = Q => { const sz = dist(Q[0], Q[9]) || 1, e2 = (t, p) => dist(Q[0], Q[t]) > dist(Q[0], Q[p]) * 1.12;
     return dist(Q[4], Q[8]) / sz > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => e2(t, p)); };
+  try { window.__oriskaMode = mode; window.__oriskaHands = hands.length; window.__oriskaPalm = palmPos ? { x: palmPos[0], y: palmPos[1], t: palmT } : null; } catch (e) {}
   const PH = hands.find(h => h !== P && isOpen(h)) || (isOpen(P) && !pinching ? P : null);
   if (PH){
     const psz = dist(PH[0], PH[9]) || 1;
@@ -1438,25 +1466,96 @@ window.ORISKA = {
   nextPrayer: () => { tickNamaz(); return namazNext ? namazNext.name : null; }
 };
 
-/* ---------- edge-swipe holograms ---------- */
+/* ---------- Jarvis holographic tabs ---------- */
 const HOLOS = [
  ['News','📰','newsHere'],['Namaz','🕌','namazHere'],['Cricket','🏏','cricketHere'],['Quran','📖','quranHere'],
  ['Weather','☀️','wxHere'],['Notes','⏰','notesHere'],['Gallery','🖼️','galHere'],['Air piano','🎹','piano'],
  ['Fruit slice','🍉','fruit'],['Whiteboard','✏️','board']
 ];
-const holoEl = $('#holo'); let holoIdx = -1, holoT = 0;
-function showHolo(i){
-  holoIdx = (i + HOLOS.length) % HOLOS.length;
-  const h = HOLOS[holoIdx];
+const holoEl = $('#holo'), tabbarEl = $('#tabbar');
+let tabs = [], tabActive = -1, holoT = 0, holoPz = 0, holoScale = 1;
+function holoSet(h){
   holoEl.querySelector('.hIc').textContent = h[1];
   holoEl.querySelector('.hName').textContent = h[0];
-  holoEl.querySelector('.hIdx').textContent = (holoIdx + 1) + ' / ' + HOLOS.length;
+  holoEl.querySelector('.hIdx').textContent = 'TAB ' + (tabActive + 1) + '/' + tabs.length;
+}
+function renderTabs(){
+  if (!tabs.length){ tabbarEl.hidden = true; return; }
+  tabbarEl.hidden = false;
+  tabbarEl.innerHTML = tabs.map((t, i) =>
+    '<button class="tb' + (i === tabActive ? ' on' : '') + '" data-i="' + i + '"><span class="tbi">' + HOLOS[t.h][1] + '</span><span class="tbt">' + HOLOS[t.h][0] + '</span><span class="tbx" data-x="' + i + '">×</span></button>'
+  ).join('') + '<button class="tb new" data-new="1">＋</button>';
+  const on = tabbarEl.querySelector('.tb.on'); if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+}
+function showTab(i){
+  if (i < 0 || i >= tabs.length) return;
+  tabActive = i;
+  holoSet(HOLOS[tabs[i].h]);
+  holoScale = 1; holoPz = 0; holoEl.style.transform = '';
   holoEl.hidden = false;
-  holoEl.style.animation = 'none'; void holoEl.offsetWidth; holoEl.style.animation = '';
-  clearTimeout(holoT); holoT = setTimeout(() => { holoEl.hidden = true; }, 4200);
+  holoEl.style.animation = 'none'; void holoEl.offsetWidth;
+  holoEl.style.animation = 'tabIn .45s cubic-bezier(.2,.9,.3,1.25) both, hFlick 2.8s .5s steps(1) infinite';
+  renderTabs();
+  clearTimeout(holoT); holoT = setTimeout(() => { holoEl.hidden = true; }, 9000);
   if (navigator.vibrate){ try { navigator.vibrate(12); } catch (e) {} }
 }
-holoEl.addEventListener('click', () => { if (holoIdx < 0) return; const a = HOLOS[holoIdx][2]; holoEl.hidden = true; try { acts[a](); } catch (e) {} });
+holoEl.addEventListener('animationend', e => { if (e.animationName === 'tabIn') holoEl.style.animation = 'hFlick 2.8s steps(1) infinite'; });
+function openTab(hIdx){
+  const ex = tabs.findIndex(t => t.h === hIdx);
+  if (ex >= 0){ showTab(ex); return; }
+  if (tabs.length >= 6) tabs.splice(0, 1);
+  tabs.push({ h: hIdx });
+  showTab(tabs.length - 1);
+}
+function nextClosedHolo(){
+  const used = new Set(tabs.map(t => t.h));
+  for (let i = 0; i < HOLOS.length; i++) if (!used.has(i)) return i;
+  return (tabActive + 1) % HOLOS.length;
+}
+function tabNext(dir){
+  if (!tabs.length){ openTab(0); return; }
+  const n = tabActive + dir;
+  if (n < 0){ showTab(tabs.length - 1); return; }
+  if (n >= tabs.length){ openTab(nextClosedHolo()); return; }
+  showTab(n);
+}
+function closeTab(i){
+  tabs.splice(i, 1);
+  if (!tabs.length){ tabActive = -1; holoEl.hidden = true; tabbarEl.hidden = true; return; }
+  showTab(Math.min(i, tabs.length - 1));
+}
+function flashHud(){ if (window.__oriskaHudFlash) window.__oriskaHudFlash(); }
+function holoCapture(){
+  flashHud();
+  if (navigator.vibrate){ try { navigator.vibrate([30, 40, 30]); } catch (e) {} }
+  toast('📸 Hologram captured! Save karne ke liye picture dabaye rakhein');
+  try { snapshot(); } catch (e) {}
+}
+holoEl.addEventListener('click', () => {
+  if (tabActive < 0) return;
+  const a = HOLOS[tabs[tabActive].h][2];
+  holoEl.hidden = true;
+  try { acts[a](); } catch (e) {}
+});
+tabbarEl.addEventListener('click', e => {
+  const x = e.target.closest('.tbx');
+  if (x){ e.stopPropagation(); closeTab(+x.dataset.x); return; }
+  const n = e.target.closest('.tb.new');
+  if (n){ openTab(nextClosedHolo()); return; }
+  const b = e.target.closest('.tb');
+  if (b && b.dataset.i != null) showTab(+b.dataset.i);
+});
+addEventListener('keydown', e => {
+  const tg = document.activeElement && document.activeElement.tagName || '';
+  if (/INPUT|TEXTAREA/.test(tg)) return;
+  if (e.key === 'ArrowRight') tabNext(1);
+  else if (e.key === 'ArrowLeft') tabNext(-1);
+  else if (e.key.toLowerCase() === 't' && mode === 'ui') openTab(nextClosedHolo());
+});
+window.ORISKA.newTab = () => openTab(nextClosedHolo());
+window.ORISKA.tabNext = tabNext;
+window.ORISKA.closeTab = () => { if (tabActive >= 0) closeTab(tabActive); };
+if (new URLSearchParams(location.search).get('tabs')){ openTab(0); openTab(1); }
 let swX0 = 0, swY0 = 0, swOn = false;
 document.addEventListener('touchstart', e => {
   if (mode !== 'ui' || e.touches.length !== 1) return;
@@ -1470,7 +1569,8 @@ document.addEventListener('touchmove', e => {
   if (Math.abs(dx) > 70){
     swOn = false;
     const fromRight = swX0 > innerWidth / 2;
-    showHolo(holoIdx < 0 ? 0 : (fromRight ? holoIdx + 1 : holoIdx - 1));
+    tabNext(fromRight ? 1 : -1);
+    toast(fromRight ? (tabs.length && tabActive === tabs.length - 1 ? 'Naya tab khul gaya' : 'Agla tab') : 'Pichla tab');
   }
 }, {passive:true});
 document.addEventListener('touchend', () => { swOn = false; }, {passive:true});
@@ -1532,6 +1632,8 @@ function handle(said){
   if (m && m[1] && !/news|namaz|cricket|weather|mausam|quran|game|piano|fruit|menu|youtube/.test(m[1])){
     A().loadYTSearch(m[1]); A().front('vid'); speak(m[1] + ' chala rahi hoon'); return true;
   }
+  if (has('naya tab', 'new tab', 'tab kholo')){ A().newTab && A().newTab(); speak('Naya tab khul gaya'); return true; }
+  if (has('tab band', 'close tab')){ A().closeTab && A().closeTab(); speak('Tab band kar diya'); return true; }
   if (has('news', 'khabar', '\u062E\u0628\u0631')){ A().front('news'); speak('News khol di'); return true; }
   if (has('namaz', 'prayer', '\u0646\u0645\u0627\u0632')){ A().front('namaz'); const n = A().nextPrayer(); speak(n ? 'Agli namaz ' + n : 'Namaz ke waqt khol diye'); return true; }
   if (has('cricket', 'score', '\u06A9\u0631\u06A9\u0679')){ A().front('cricket'); speak('Cricket scores khol diye'); return true; }
@@ -1560,6 +1662,64 @@ function handle(said){
   return false;
 }
 }
+</script>
+<canvas id="hudfx"></canvas>
+<script>
+(function(){
+  const cv = document.getElementById('hudfx'); if (!cv) return;
+  const cx = cv.getContext('2d');
+  const words = ['SYSTEMS ONLINE','NEURAL LINK STABLE','ORISKA CORE v2.7','SCAN ACTIVE','POWER 98%','ALL SYSTEMS NOMINAL','HAND TRACKING LIVE'];
+  let wI = 0, wT = 0, last = 0, flash = 0;
+  function fit(){ cv.width = innerWidth; cv.height = innerHeight; }
+  fit(); addEventListener('resize', fit);
+  window.__oriskaHudFlash = function(){ flash = 1; };
+  function draw(ts){
+    requestAnimationFrame(draw);
+    if (document.hidden) return;
+    if (ts - last < 45) return;
+    last = ts;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    if (window.__oriskaMode !== 'ui') return;
+    const W = cv.width, H = cv.height, m = 14;
+    const C = a => 'rgba(94,224,255,' + a + ')';
+    cx.lineWidth = 2; cx.strokeStyle = C(.5);
+    const L = Math.min(80, W * .11);
+    [[m, m, 1, 1], [W - m, m, -1, 1], [m, H - m, 1, -1], [W - m, H - m, -1, -1]].forEach(function(c){
+      cx.beginPath(); cx.moveTo(c[0] + L * c[2], c[1]); cx.lineTo(c[0], c[1]); cx.lineTo(c[0], c[1] + L * c[3]); cx.stroke();
+    });
+    cx.fillStyle = C(.75); cx.font = '600 11px ui-monospace, SFMono-Regular, Menlo, monospace'; cx.textBaseline = 'top';
+    const d = new Date();
+    cx.fillText('ORISKA HUD  ' + d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }), m + 10, m + 10);
+    cx.textAlign = 'right';
+    cx.fillText((window.__oriskaHands || 0) + ' HANDS · LINK STABLE', W - m - 10, m + 10);
+    if (ts - wT > 5200){ wT = ts; wI = (wI + 1) % words.length; }
+    cx.fillText('▸ ' + words[wI], W - m - 10, m + 28);
+    cx.textAlign = 'left';
+    const sy = (ts / 22) % (H + 140) - 70;
+    const g = cx.createLinearGradient(0, sy - 60, 0, sy + 60);
+    g.addColorStop(0, 'rgba(94,224,255,0)'); g.addColorStop(.5, 'rgba(94,224,255,.07)'); g.addColorStop(1, 'rgba(94,224,255,0)');
+    cx.fillStyle = g; cx.fillRect(0, sy - 60, W, 120);
+    const p = window.__oriskaPalm;
+    if (p && p.t > .2){
+      const x = p.x, y = p.y, r = Math.min(W, H) * .075;
+      cx.strokeStyle = C(.7); cx.lineWidth = 1.5;
+      for (let i = 0; i < 3; i++){
+        const rr = r * (.55 + .55 * i) * (1 + .06 * Math.sin(ts / 300 + i));
+        cx.beginPath();
+        for (let a = 0; a <= 6; a++){ const an = a / 6 * 6.283 - 1.047; const px = x + Math.cos(an) * rr, py = y + Math.sin(an) * rr; if (a) cx.lineTo(px, py); else cx.moveTo(px, py); }
+        cx.stroke();
+      }
+      for (let i = 0; i < 8; i++){
+        const an = i / 8 * 6.283 + ts / 2600;
+        const r2 = r * (1.7 + .55 * Math.sin(ts / 260 + i * 1.3));
+        cx.beginPath(); cx.moveTo(x + Math.cos(an) * r * 1.15, y + Math.sin(an) * r * 1.15); cx.lineTo(x + Math.cos(an) * r2, y + Math.sin(an) * r2); cx.stroke();
+        cx.fillStyle = C(.9); cx.beginPath(); cx.arc(x + Math.cos(an) * r2, y + Math.sin(an) * r2, 2, 0, 7); cx.fill();
+      }
+    }
+    if (flash > 0){ cx.fillStyle = 'rgba(225,250,255,' + (flash * .9).toFixed(3) + ')'; cx.fillRect(0, 0, W, H); flash -= .09; }
+  }
+  requestAnimationFrame(draw);
+})();
 </script>
 </body>
 </html>
