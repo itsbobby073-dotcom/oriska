@@ -1121,6 +1121,44 @@ function drawHand(P, size){
     hx.fillStyle = P.side === 'R' ? '#5ee0ff' : '#ff4f9a'; hx.beginPath(); hx.arc(x, y, 14, 0, 7); hx.fill();
     hx.fillStyle = '#001018'; hx.font = '700 15px -apple-system,system-ui,sans-serif'; hx.textAlign = 'center'; hx.textBaseline = 'middle'; hx.fillText(P.side, x, y + 1);
   }
+  drawAR(P, size);
+}
+/* Hand Tracking AR UI overlays (ported from the GitHub repo 'Hand Tracking AR UI' by Tuba Khan,
+   MIT license): open hand = glow rings + radial ticks + core + HUD segments + fingertip lines,
+   pinch = orange arcs + pinch value, fist = glow ring + FIST. */
+function drawAR(P, size){
+  const cx = P[9][0], cy = P[9][1];
+  const S = Math.min(size, Math.min(W, H) * .28);
+  const fist = [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(P[0], P[t]) < dist(P[0], P[p]));
+  const open = dist(P[4], P[8]) / size > .6 && [[8, 6], [12, 10], [16, 14], [20, 18]].every(([t, p]) => dist(P[0], P[t]) > dist(P[0], P[p]) * 1.12);
+  const pinchVal = Math.round(Math.min(100, Math.max(0, (1 - dist(P[4], P[8]) / size) * 130)));
+  const glow = (r, c, w, blur) => { hx.save(); hx.shadowColor = c; hx.shadowBlur = blur; hx.strokeStyle = c; hx.lineWidth = w; hx.beginPath(); hx.arc(cx, cy, r, 0, 7); hx.stroke(); hx.restore(); };
+  const ticks = (r, c, n, len, wd) => { hx.save(); hx.strokeStyle = c; hx.lineWidth = wd; hx.beginPath(); for (let i = 0; i < n; i++){ const a = i * Math.PI * 2 / n; hx.moveTo(cx + (r - len) * Math.cos(a), cy + (r - len) * Math.sin(a)); hx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } hx.stroke(); hx.restore(); };
+  const core = (r) => { hx.save(); hx.fillStyle = '#ffb400'; for (let i = 0; i < 40; i++){ const t = i / 40 * Math.PI * 2, rr = r * (.7 + .3 * Math.sin(6 * t)); hx.beginPath(); hx.arc(cx + rr * Math.cos(t), cy + rr * Math.sin(t), 2.5, 0, 7); hx.fill(); } hx.strokeStyle = '#00e5ff'; hx.lineWidth = 2; hx.beginPath(); hx.arc(cx, cy, r * .6, 0, 7); hx.stroke(); hx.strokeStyle = '#ffb400'; hx.beginPath(); hx.arc(cx, cy, r * .4, 0, 7); hx.stroke(); hx.restore(); };
+  const hud = (r) => { hx.save(); hx.strokeStyle = '#00e5ff'; hx.lineWidth = 3; hx.beginPath(); for (let i = 0; i < 8; i++){ const a = (210 + i * 10) * Math.PI / 180; hx.moveTo(cx + (r - 20) * Math.cos(a), cy + (r - 20) * Math.sin(a)); hx.lineTo(cx + r * Math.cos(a), cy + r * Math.sin(a)); } hx.stroke(); hx.lineWidth = 2; for (let i = 0; i < 4; i++){ const a = (270 + i * 15) * Math.PI / 180, x = cx + r * .85 * Math.cos(a), y = cy + r * .85 * Math.sin(a); hx.strokeRect(x - 7, y - 7, 14, 14); } hx.restore(); };
+  const arcs = (r) => { hx.save(); hx.lineWidth = 2.5; hx.strokeStyle = '#00e5ff'; hx.beginPath(); hx.ellipse(cx, cy, r * .9, r * .9, 0, -30 * Math.PI / 180, 210 * Math.PI / 180); hx.stroke(); hx.lineWidth = 2; hx.strokeStyle = '#ffb400'; hx.beginPath(); hx.ellipse(cx, cy, r * .82, r * .82, 0, -30 * Math.PI / 180, 210 * Math.PI / 180); hx.stroke(); hx.strokeStyle = 'rgba(0,229,255,.7)'; hx.beginPath(); hx.arc(cx, cy, r * .66, 0, 7); hx.stroke(); hx.restore(); };
+  hx.save(); hx.textAlign = 'center'; hx.textBaseline = 'middle';
+  if (open){
+    glow(S * 1.15, 'rgba(0,229,255,.9)', 2.5, 18); glow(S * .9, 'rgba(0,229,255,.8)', 2, 14); glow(S * .62, 'rgba(255,180,0,.9)', 2, 10);
+    ticks(S * 1.15, 'rgba(0,229,255,.85)', 24, S * .18, 2.5); core(S * .33); hud(S * 1.15); arcs(S * .95);
+    hx.strokeStyle = 'rgba(0,229,255,.8)'; hx.lineWidth = 2;
+    for (const i of [4, 8, 12, 16, 20]){ hx.beginPath(); hx.moveTo(cx, cy); hx.lineTo(P[i][0], P[i][1]); hx.stroke(); hx.fillStyle = '#ffb400'; hx.beginPath(); hx.arc(P[i][0], P[i][1], 5, 0, 7); hx.fill(); }
+    const v1 = [P[4][0] - cx, P[4][1] - cy], v2 = [P[8][0] - cx, P[8][1] - cy];
+    const ang = Math.round(Math.acos(Math.max(-1, Math.min(1, (v1[0] * v2[0] + v1[1] * v2[1]) / (Math.hypot(v1[0], v1[1]) * Math.hypot(v2[0], v2[1]) + 1e-6)))) * 180 / Math.PI);
+    hx.fillStyle = '#fff'; hx.font = '700 ' + Math.max(14, Math.round(S * .28)) + 'px -apple-system,system-ui,sans-serif';
+    hx.fillText(ang + '\u00B0', cx + S * .5, cy - S * .45);
+  } else if (fist){
+    glow(S * .62, 'rgba(0,229,255,.95)', 3, 16);
+    hx.fillStyle = '#ffb400'; hx.font = '600 ' + Math.max(12, Math.round(S * .22)) + 'px -apple-system,system-ui,sans-serif';
+    hx.fillText('FIST', cx, cy - S * .75);
+  } else if (pinchVal > 50){
+    glow(S * .62, 'rgba(255,180,0,.95)', 3, 16);
+    hx.fillStyle = '#ffb400'; hx.font = '600 ' + Math.max(12, Math.round(S * .22)) + 'px -apple-system,system-ui,sans-serif';
+    hx.fillText('PINCH ' + pinchVal, cx, cy - S * .75);
+    hx.strokeStyle = '#ffb400'; hx.lineWidth = 2;
+    for (let i = 0; i < 5; i++){ hx.beginPath(); hx.ellipse(cx + S * .8, cy, S * .3, S * .3, 0, Math.PI, Math.PI + (pinchVal + i * 10) * Math.PI / 180); hx.stroke(); }
+  }
+  hx.restore();
 }
 function handle(dt){
   hx.clearRect(0, 0, W, H);
